@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Train CLI · Renaissance Labs</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pilot.css">
+<header><a href="./">← Train</a><nav><a class="pilotlink" href="https://github.com/RenaissanceLabs-EU/train">Source on GitHub ↗</a></nav></header>
+<main id="gate"><small>OPEN SOURCE · MIT</small><h1>Train <em>CLI</em></h1>
+<p>The same Python tool that runs our managed experiments. Start with a free offline check.</p>
+<p><a class="primary" href="train.pyz" download>Download train.pyz ↓</a></p>
+<pre style="text-align:left">python3 train.pyz demo tickets
+python3 train.pyz check tickets</pre>
+<p>Or send a public task to the Renaissance agent.</p>
+<pre style="text-align:left">python3 train.pyz design "Route orders to returns or delivery" store</pre>
+<p>For Inkling, use Python 3.12 and set TINKER_API_KEY privately. Commands with --approve use your Tinker balance.</p>
+<pre style="text-align:left">python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r tickets/requirements.txt
+python train.pyz prepare tickets
+python train.pyz rl tickets --approve</pre>
+<a href="https://github.com/RenaissanceLabs-EU/train#cli">Read the CLI guide ↗</a></main></html>

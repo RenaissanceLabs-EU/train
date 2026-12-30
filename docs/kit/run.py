@@ -63,13 +63,13 @@ def rl_group(p,seqs,values):
         result.append(tinker.Datum(model_input=x,loss_fn_inputs={k:TensorData.from_torch(torch.tensor(a)) for k,a in data.items()}))
     return result
 
-def main():
+def main(argv=None, progress=lambda stage: None):
     cli=argparse.ArgumentParser()
     cli.add_argument('action',choices=['check','score','prepare','generate','baseline','train','rl'])
     cli.add_argument('--approve',action='store_true',help='Authorize billable Tinker calls for this action')
     cli.add_argument('--predictions',type=Path)
     cli.add_argument('--extra',type=Path,help='Reviewed additional training rows, JSONL')
-    args=cli.parse_args()
+    args=cli.parse_args(argv)
     plan=json.loads(Path('experiment.json').read_text())
     read=lambda p:[json.loads(s) for s in Path(p).read_text().splitlines() if s.strip()]
     train=read('train.jsonl')+(read(args.extra) if args.extra else [])
@@ -133,9 +133,11 @@ def main():
         validate(train+dev+proposed,keys)
         (out/'candidates.jsonl').write_text(''.join(dump(r)+'\n' for r in proposed))
         print('Review candidates before --extra. Not included automatically.');return
+    progress('Evaluating Inkling')
     evaluate(base,'base')
     if args.action=='baseline':return
     batch_size=next(n for n in (4,3,2,1) if len(train)%n==0)
+    progress("Fine-tuning Inkling")
     tc=sc.create_lora_training_client(base_model=MODEL,rank=16,seed=42).result()
     def step(batch,loss,lr):
         fb=tc.forward_backward(batch,loss_fn=loss)
@@ -149,13 +151,16 @@ def main():
         client=sc.create_sampling_client(model_path=path).result()
         evaluate(client,name)
         return client
+    progress('Checking the fine-tuned model')
     tuned=save('sft')
     if args.action=='rl':
+        progress("Comparing rewarded rollouts")
         batch=[]
         for r in train[:8]:
             p,seqs,preds=sample(tuned,messages(r),4,1.0)
             batch.extend(rl_group(p,seqs,[int(v==r['output']) for v in preds]))
         if not batch: print('No reward variation. Skipping RL.');return
         step(batch,'importance_sampling',get_lr(MODEL)*.05)
+        progress('Checking the RL model')
         save('rl')
 if __name__=='__main__':main()

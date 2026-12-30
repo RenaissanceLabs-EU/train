@@ -1,0 +1,23 @@
+main{max-width:1160px;width:92%;margin:4vh auto 12vh}
+#gate{text-align:center;margin:10vh auto 30px;max-width:780px}
+#gate h1{font-size:clamp(44px,6vw,80px);margin-top:20px}
+#gate form{max-width:520px;margin:36px auto 18px}
+#gate .bar,textarea{margin-top:10px}
+#noticebox{text-align:center;color:#993913;margin:15px auto;min-height:1em}
+#columns{display:grid;grid-template-columns:38% 1fr;gap:4%}
+.wallet{border-bottom:1px solid var(--line);padding-bottom:12px}
+#buy{color:#993913}
+.fine{font-size:13px;margin:12px 0 24px}
+h2{font-size:34px;margin:6px 0 14px}
+#rl{width:auto;accent-color:#213e34;margin:16px 6px 0 0}
+#list button{display:block;width:100%;text-align:left;padding:10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#list [aria-pressed=true]{background:#eeebe0;border-radius:10px}
+.panel{align-self:start;min-width:0;overflow-wrap:anywhere}
+.panel h2{margin-top:20px}.panel p{color:#eee9db}
+#try{color:#203428;margin-top:24px}#try button{margin-top:10px}
+#answer{white-space:pre-wrap;margin-top:12px}
+meter{width:100%;height:18px;margin-bottom:12px;accent-color:#ffc07c}
+meter::-webkit-meter-optimum-value{background:#e8a05a}
+@media(max-width:760px){#columns{display:block}.panel{margin-top:20px}main{margin-top:15px}}
+
+#replay{margin-top:16px;color:#ffc07c;font-size:14px}

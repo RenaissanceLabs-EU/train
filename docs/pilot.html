@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Train an LLM · Renaissance Labs</title>
+<link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pilot.css">
+<header><a href="./">← Train</a><nav><a class="pilotlink" href="cli.html">Open source CLI ↗</a><button id="leave" hidden>Sign out</button></nav></header>
+<main>
+<section id="gate">
+<small>INKLING · PRIVATE PILOT</small>
+<h1>Train <em>your model.</em></h1>
+<p>Describe a decision. Your agent creates examples, fine-tunes Inkling and checks its answers.</p>
+<form id="login"><label for="key">Pilot key</label><div class="bar"><input id="key" type="password" required autocomplete="off" placeholder="Enter your invitation key"><button class="primary">Enter</button></div></form>
+<p><a href="./">Try a free classifier instead →</a></p>
+</section>
+<div role="status" id="noticebox"></div>
+<section id="desk" hidden>
+<div class="top wallet"><strong id="balance"></strong><button id="buy">+ 10 test credits · €10</button></div>
+<p class="fine">Stripe test mode · No real payment. Each invite includes up to three training attempts on Tinker.</p>
+<div id="columns">
+<div><form id="launch">
+<h2>What should it learn?</h2>
+<textarea id="task" required minlength="15" maxlength="1800" rows="5" placeholder="Route bookstore messages to returns or delivery."></textarea>
+<label><input id="rl" type="checkbox"> Include an RL experiment</label>
+<p class="fine">Public or fictional text only. Cloudflare generates 8 training and 4 validation examples. Tinker processes the experiment and test inputs. We store your task, results and test messages for this pilot.</p>
+<button id="start" class="primary">Train · 3 credits</button></form>
+<h3>Your models</h3><div id="list"></div></div>
+<div class="panel"><small>INKLING 2 SMALL</small><h2 id="name">Model preview</h2><p id="stage">Your results will appear here.</p><div id="results"></div><button hidden id="replay">Download CLI project (.json) ↓</button>
+<form id="try" hidden><label for="input">Try your model</label><textarea rows="3" maxlength="1800" required id="input"></textarea><button class="primary" id="send">Try it →</button><output id="answer"></output></form>
+</div></div>
+</section>
+</main><script type="module" src="pilot.js"></script></html>

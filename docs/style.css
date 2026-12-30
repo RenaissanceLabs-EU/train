@@ -39,3 +39,5 @@ h2{font-size:clamp(36px,5vw,58px);margin:22px 0 8px;overflow-wrap:anywhere}dialo
 @media(prefers-reduced-motion:no-preference){#working:before{animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.25}}}
 @media(min-width:981px){#webtrain{position:sticky;top:10px;align-self:start}}
 @media(max-width:850px){#result{display:flex;flex-direction:column-reverse;padding:0 4%}#webtrain{margin-bottom:14px}#legend{gap:8px;font-size:11px}.panel{padding:19px 15px}.panel small{font-size:10px}#inference{padding:12px;margin-bottom:22px}#exportmodel{font-size:13px}#query{padding:10px}#metrics{margin-top:0}}
+nav .pilotlink{display:inline-block;color:#923917}
+@media(max-width:600px){header #help{display:none}nav{gap:8px}}

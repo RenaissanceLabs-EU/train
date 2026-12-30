@@ -1,6 +1,17 @@
+import {pilot,ledger} from './pilot.mjs'
 import {train} from './docs/browser.js'
 import {DurableObject} from "cloudflare:workers";
 export class Limits extends DurableObject {
+  async pilot(op,data){
+    const storage=this.ctx.storage
+    if(op==='train'||op==='predict')await storage.setAlarm(Date.now()+60000)
+    return storage.transactionSync(()=>ledger(storage.kv,op,data))
+  }
+  async alarm(){
+    const storage=this.ctx.storage
+    storage.transactionSync(()=>ledger(storage.kv,'sweep',{}))
+    if(storage.kv.get('active')?.length)await storage.setAlarm(Date.now()+60000)
+  }
   allow(ip){
     const t=Date.now(), day=Math.floor(t/86400000), store=this.ctx.storage.kv
     const bucket=store.get('usage')||{}
@@ -33,6 +44,9 @@ function validate(p){
 }
 export default {async fetch(req,env){
  const url=new URL(req.url)
+ if(url.pathname.startsWith('/api/pilot/')){
+  try{return await pilot(req,env,design)}catch{return Response.json({error:'Pilot service unavailable. Check your account before retrying.'},{status:503})}
+ }
  if(url.pathname!='/api/design')return env.ASSETS.fetch(req)
  const origin=req.headers.get('Origin')
  if(!['https://train.renaissancelabs.eu','https://renaissance-train.birger-moell.workers.dev','https://renaissancelabs-eu.github.io'].includes(origin))return new Response(null,{status:403})
@@ -44,22 +58,28 @@ export default {async fetch(req,env){
  if(typeof brief!='string'||brief.trim().length<15||brief.length>1800)return reply({error:'Describe the input and desired result in 15–1800 characters.'},400)
  const ip=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(new Date().toISOString().slice(0,10)+req.headers.get('CF-Connecting-IP')))
  if(!await env.LIMITS.get(env.LIMITS.idFromName('global')).allow(Array.from(new Uint8Array(ip)).slice(0,10).join('.')))return reply({error:'Preview quota reached. Try an example or come back later.'},429)
+ try{
+  const draft=await design(env,brief)
+  return reply(draft.refusal?draft:{...draft,result:await train(draft.examples)})
+ }catch{return reply({error:'Please try a shorter, more specific task.'},502)}
+}}
+async function design(env,brief){
  let feedback=''
  for(let i=0;i<2;i++){
   try{
    const result=await env.AI.run('@cf/openai/gpt-oss-120b',{instructions:system+feedback,input:brief,reasoning:{effort:'low'},max_output_tokens:3800})
    const s=result.output?.find(m=>m.type=='message')?.content?.[0]?.text||result.response||''
    const draft=validate(JSON.parse(s.substring(s.indexOf('{'),s.lastIndexOf('}')+1)))
-   if(draft.refusal)return reply(draft)
+   if(draft.refusal)return draft
    const training=draft.examples.slice(0,8)
    for(const {output} of draft.examples.slice(-4)){
     if(Object.entries(output).some(([k,v])=>!training.some(r=>r.output[k]===v)))throw Error('fields')
    }
    if(!draft.examples.every(r=>Object.values(r.output).every(v=>v.trim()&&v.length<=120)))throw Error('fields')
    if(Object.keys(draft.examples[0].output).some(k=>/^(source|id|sample_id|message_id|row_id)$/i.test(k)&&!brief.toLowerCase().includes(k)))throw Error('fields')
-   return reply({...draft,result:await train(draft.examples)})
+   return draft
   }catch(e){if(!(e instanceof SyntaxError)&&!(/example|fields|rows|duplicate|input|ASCII/.test(e.message)))break
    feedback=' Ensure the full object is valid with exactly 12 examples, matching simple keys and string values.'}
  }
- return reply({error:'The model did not return a valid experiment. Please try a shorter, more specific task.'},502)
-}}
+ throw Error('Invalid experiment')
+}
