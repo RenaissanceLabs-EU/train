@@ -1,8 +1,10 @@
 # Mac mini worker
 
-The public site uses the Worker at the same origin for a small synthetic classification service. The Mac polls over HTTPS and does not open a port. A dedicated Durable Object serializes jobs. The Stripe/Tinker pilot has separate credentials and state.
+The public site uses the Worker at the same origin for a small training and inference service. The Mac polls over HTTPS and does not open a port. A dedicated Durable Object serializes jobs. The Stripe/Tinker pilot has separate credentials and state.
 
 ## Job types
+
+- Train a chat model runs `finetune`. Inkling 2 Mini drafts 5–8 fictional conversations, reserving two for validation. MLX optimizes rank-8 LoRA matrices on the full vocabulary output projection with assistant-only cross entropy. The transformer stays frozen. The worker saves the lowest validation loss among three tuned epochs, even if the baseline is better. The first validation point is the untuned baseline. Training points are per-example losses. Two synthetic examples give a noisy estimate. This pilot uses supervised learning for chat.
 
 - Train a classifier runs `auto` with local synthetic data. Validation accuracy and then log loss decide between naive Bayes, frozen Inkling and two trained low-rank output adapters.
 - Train + RL adds `--rl`. Starting from the best supervised adapter, a contextual bandit samples eight class actions per example at temperature 4. Correct synthetic labels earn 1 and other labels earn 0. Twelve policy gradient rounds subtract each group’s mean reward. Constant groups contribute no update. Validation still decides which model is served.
@@ -24,8 +26,8 @@ To pause after the current job completes, run `launchctl bootout gui/$(id -u)/eu
 
 ## Operating limits
 
-A run receives up to four minutes of local CLI time. The queue permits five active requests including one running at a time. Predictions get priority. Daily caps reset at UTC midnight. The public preview permits 4 new experiments per IP and 24 overall, with 10 prediction attempts per model and 120 overall. Quick preview runs separately. The public queue never calls Stripe or Tinker.
+Classification jobs get four minutes of CLI time. The worker stops training after 265 seconds and inference after 85 seconds. The queue permits five active requests including one running at a time. Predictions get priority. Daily caps reset at UTC midnight. The public preview permits 2 chat training jobs and 4 other experiments per IP, plus one same-browser retry per IP after a failed job at the cap, with 24 jobs overall, with 10 prediction attempts per model and 120 overall. Quick preview runs separately. The public queue never calls Stripe or Tinker.
 
-The browser stores a random access key in localStorage. Clearing browser data loses access. A run URL alone cannot retrieve outputs. Only fictional or public prompts should be used. Pending inputs are retained while processing. Completed examples and scores are accessible for 24 hours from submission. Prediction responses expire within 30 minutes. The worker keeps a model manifest and the winning weights if needed and removes job folders after 24 hours when online. The server discards stale queue records and rejects late completions. No remote command, model path or executable is accepted from a visitor.
+The browser stores a random access key and recent briefs in localStorage. Expired entries are pruned on the next visit. Clearing browser data loses access. A run URL alone cannot retrieve outputs. Only fictional or public prompts should be used. Pending inputs are retained while processing. Completed examples and scores are accessible for 24 hours from submission. Individual prediction jobs expire within 30 minutes. Completed conversation pairs remain with the parent run for its lifetime. The worker keeps a model manifest and the winning weights if needed and removes job folders after 24 hours when online. The server discards stale queue records and rejects late completions. No remote command, model path or executable is accepted from a visitor.
 
 Run `node test-mini.mjs` with Node 20+ for queue tests and `python test_auto.py` with the CLI test dependencies for local regression tests.

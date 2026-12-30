@@ -23,24 +23,36 @@ export function queue(k,op,x,now=Date.now()){
   return {...fields,online,position:active.findIndex(item=>item.id===j.id)+1}
  }
  if(op==='sweep')return ids.length
- if(op==='health')return {online,waiting:active.length}
+ if(op==='health')return {online,waiting:active.length,chat:true}
  if(op==='ping'||op==='claim'){
   k.put('ping',now)
   if(op==='ping'||active.some(j=>j.state==='running'))return {}
   const j=active.find(j=>j.kind==='predict')||active[0]
   if(!j)return {}
   j.state='running';j.stage=j.kind==='predict'?'Reading your message':'Starting Inkling'
+  if(j.kind==='predict'&&read(j.parent)?.kind==='generate')j.stage='Writing a reply'
   j.lease=crypto.randomUUID();j.deadline=now+(j.kind==='predict'?2:6)*minute
   save(j)
-  return {id:j.id,kind:j.kind,lease:j.lease,text:j.text,parent:j.parent}
+  return {id:j.id,kind:j.kind,lease:j.lease,text:j.text,parent:j.parent,history:j.parent?read(j.parent)?.turns?.slice(-3):undefined}
  }
  const j=read(x.id)
  if(op==='progress'||op==='finish'){
   if(!j?.lease||j.lease!==x.lease||j.state!=='running')return failure('Lease expired.')
   j.stage=x.stage
+  if(op==='progress'&&j.events?.at(-1)!==x.stage)j.events=[...(j.events||[]),x.stage].slice(-20)
   if(op==='finish'){
    j.state=x.ok?'ready':'failed'
-   if(x.ok)j.result=x.result
+   if(x.ok){
+    j.result=x.result
+    if(j.kind==='predict'){
+     const parent=read(j.parent)
+     if(parent){
+      const answer=x.result.answer||x.result.label
+      parent.turns=[...(parent.turns||[]),{id:j.id,user:j.text,assistant:answer}].slice(-10)
+      save(parent)
+     }
+    }
+   }
    delete j.lease;delete j.deadline;delete j.text
   }
   save(j);return {}
@@ -55,7 +67,7 @@ export function queue(k,op,x,now=Date.now()){
  let parent
  if(predict){
   parent=read(x.parent)
-  if(!parent||parent.owner!==x.owner||parent.state!=='ready'||!['train','rl'].includes(parent.kind)||parent.expires<now+10*minute)return failure('Model unavailable or expiring.')
+  if(!parent||parent.owner!==x.owner||parent.state!=='ready'||!['train','rl','generate'].includes(parent.kind)||parent.expires<now+10*minute)return failure('Model unavailable or expiring.')
   if(parent.attempts>=10)return failure('This preview has used all ten tries.')
  }
  const usage=k.get('usage')||{day:Math.floor(now/day),jobs:0,inference:0,ip:{}}
@@ -64,8 +76,16 @@ export function queue(k,op,x,now=Date.now()){
   if(usage.inference>=120)return failure('Daily prediction limit reached.')
   usage.inference++;parent.attempts++;save(parent)
  }else{
-  if(usage.jobs>=24||(usage.ip[x.ip]||0)>=4)return failure('Daily training limit reached. Try a quick preview instead.')
-  usage.jobs++;usage.ip[x.ip]=(usage.ip[x.ip]||0)+1
+  const generative=x.kind==='generate'
+  const bucket=generative?'chat-'+x.ip:x.ip
+  const capped=(usage.ip[bucket]||0)>=(generative?2:4)
+  const retry=capped&&!usage.ip['retry-'+x.ip]&&ids.map(read).some(old=>
+   old.owner===x.owner&&old.state==='failed'&&old.kind!=='predict'&&
+   (old.kind==='generate')===generative&&Math.floor(old.created/day)===usage.day)
+  if(usage.jobs>=24)return failure('The Mac mini has reached its daily limit. Try again after midnight UTC.')
+  if(capped&&!retry)return failure((generative?'Two chat runs':'Four dataset or classifier runs')+' used on this network. Try again after midnight UTC.')
+  if(retry)usage.ip['retry-'+x.ip]=1
+  usage.jobs++;usage.ip[bucket]=(usage.ip[bucket]||0)+1
  }
  k.put('usage',usage)
  const job={id:x.id,owner:x.owner,text:x.text,kind:x.kind,parent:x.parent,created:now,
@@ -98,9 +118,11 @@ export async function mini(req,env){
   data={id:body.id,owner:hex(await hash(token))}
   if(op==='submit'){
    const {kind,text,parent}=body
-   if(!['train','rl','data','predict'].includes(kind)||typeof text!=='string'||
-      text.trim().length<(kind==='predict'?1:15)||text.length>360||/[\x00-\x08\x0b-\x1f]|<\|/.test(text)||
-      (kind==='predict'&&!valid(parent)))return reply({error:'Use plain text up to 360 characters.'},400)
+   if(!['train','rl','data','generate','predict'].includes(kind))return reply({error:'Unknown job type. Refresh Train.'},400)
+   if(kind==='predict'&&!valid(parent))return reply({error:'Reopen the model before sending a message.'},400)
+   if(typeof text!=='string'||text.trim().length<(kind==='predict'?1:15)||text.length>360)
+    return reply({error:kind==='predict'?'Send 1 to 360 characters.':'Describe the task in 15 to 360 characters.'},400)
+   if(/[\x00-\x08\x0b-\x1f]|<\|/.test(text))return reply({error:'Remove control characters or special token markers.'},400)
    const ip=hex(await hash(Math.floor(Date.now()/day)+'-'+req.headers.get('cf-connecting-ip')))
    Object.assign(data,{kind,text:text.trim(),ip,parent:kind==='predict'?parent:null})
   }

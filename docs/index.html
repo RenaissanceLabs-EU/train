@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Train · Renaissance Labs</title>
-<meta name="description" content="Describe a text classification task and get a trained model you can try and download.">
+<meta name="description" content="Fine-tune Inkling, chat with your model or generate a labeled dataset.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://renaissance-train.birger-moell.workers.dev; object-src 'none'; base-uri 'none'">
 <link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="style.css">
 <body><aside id="side"><a class="brand" href="https://renaissancelabs.eu/"><img src="assets/favicon.png" alt="">Renaissance Labs</a>
@@ -12,9 +12,9 @@
 <main>
 <section id="home"><canvas aria-hidden="true"></canvas>
 <h1>Intelligence for <em>any task.</em></h1>
-<p>Describe a decision. Your agent creates examples, trains a model and tests it.</p>
-<form id="designer"><textarea aria-label="What should your model learn?" id="brief" minlength="15" maxlength="1800" required placeholder="Sort bookstore messages into shipping or returns…"></textarea>
-<div class="bar"><select aria-label="Job type" id="jobKind"><option value="train">Train a classifier</option><option value="rl">Train + RL</option><option value="data">Generate dataset</option><option value="quick">Quick preview</option></select><span id="meter"></span><button class="primary" id="design">Train model <b>↑</b></button></div></form>
+<p>Describe what you want your model to do. We’ll train it and let you try it here.</p>
+<form id="designer"><textarea aria-label="What should your model learn?" id="brief" minlength="15" maxlength="1800" required placeholder="Write two-sentence postcards with a vivid detail about each place…"></textarea>
+<div class="bar"><select aria-label="Job type" id="jobKind"><option value="generate">Train a chat model</option><option value="train">Train a classifier</option><option value="rl">Train + RL</option><option value="data">Generate dataset</option><option value="quick">Quick preview</option></select><span id="meter"></span><button class="primary" id="design">Train model <b>↑</b></button></div></form>
 <div id="status" role="status"></div>
 <div id="examples"><span>Try a demo</span><button data-use="3">Tickets</button><button data-use="0">Bookings</button><button data-use="1">Refunds</button><button data-use="2">Policies</button></div>
 <div id="notice">Public or fictional text only · Runs stay available for 24 hours</div>
@@ -74,7 +74,33 @@ python run.py train --approve</pre>
 <div id="legend"><span>● Validation</span><span>● Training</span><span>Lower is better</span></div>
 </div></div></div></section>
 
-</main></div>
+<section id="runMini" hidden>
+<div id="thread">
+<div class="top"><button id="editMini">← Edit task</button><small id="kindMini"></small></div>
+<div id="threadScroll">
+<div id="promptMini" class="userLine"></div>
+<strong class="who">✦ &nbsp; Renaissance</strong>
+<details id="logMini"><summary id="stage" role="status"></summary><div id="steps"></div></details>
+<p id="subtitle"></p>
+<div id="turns" aria-live="polite"></div>
+<output id="answerMini" role="status"></output>
+</div>
+<form id="queryMini" hidden><label id="chatLabel" for="messageMini">Try your model</label>
+<textarea id="messageMini" required maxlength="360" rows="2"></textarea>
+<div class="bar"><small id="tries"></small><button class="primary" id="sendMini">Send ↑</button></div></form>
+</div>
+<div id="studio">
+<div id="liveMini" class="panel"><small>RENAISSANCE TRAIN &nbsp; / &nbsp; INKLING</small><div id="orbit" aria-hidden="true"></div><h3 id="liveTitle"></h3><span id="waiting"></span><button hidden id="retryMini" class="primary">Edit and retry</button></div>
+<div id="metricsMini" hidden>
+<div id="modelPane" class="panel">
+<div class="top"><div><small>SELECTED MODEL</small><h3 id="selected"></h3></div><div><small><span id="gradeLabel">SYNTHETIC TEST</span></small><h3 id="grade"></h3></div></div>
+
+<small id="barLabel">VALIDATION · EXACT MATCHES</small><div id="bars"></div><small id="rlStats"></small>
+<details id="learning" hidden><summary>Training curves</summary><div id="traces"></div></details></div>
+<div class="top" id="deliver"><span id="summary"></span><button class="primary" id="downloadData">Download JSONL ↓</button></div>
+<details id="dataRows"><summary id="totals"></summary><div id="samples"></div></details>
+<p>Inkling generated these examples. Review samples and test on independent cases.</p></div>
+</div></section></main></div>
 <dialog id="specs"><form method="dialog"><button class="dismiss">Close ×</button></form><h2>Can I train locally?</h2><p>Browser training works on CPU or WebGPU. For a language model, check your laptop below.</p><label>Memory (GB) <input type="number" id="ram" min="1" placeholder="16"></label><label>Free disk space (GB) <input type="number" id="disk" min="1" placeholder="12"></label><p id="advice" role="status">Enter your system settings for a rough estimate. The pack checks the actual device.</p></dialog>
-<dialog id="info"><button id="close" aria-label="Close">×</button><h2>How it works</h2><p>Describe two to five categories. Inkling creates fictional examples on a Mac mini. The agent compares a simple classifier, the original model and trained output adapters. Try the winner on new messages.</p><p>Train + RL adds an experiment that rewards correct label choices. Generate dataset gives you labeled JSONL without training. Quick preview uses a smaller Cloudflare experiment.</p><p>Use fictional or public text only. Synthetic scores are a first check. Test on independent data before relying on them.</p><small>Cloudflare and our Mac mini process your requests. Models and runs expire after 24 hours. This browser stores access keys for reopening them. Each IP gets four Mac jobs per UTC day.</small></dialog>
+<dialog id="info"><button id="close" aria-label="Close">×</button><h2>How it works</h2><p>For chat, describe the replies you want. Inkling drafts conversations and tunes a rank-8 adapter on its output layer. The chat uses up to three prior turns. For classification, describe two to five categories. Inkling creates fictional examples on a Mac mini. The agent compares a simple classifier, the original model and trained output adapters. Try the winner on new messages.</p><p>Train + RL adds an experiment that rewards correct label choices. Generate dataset gives you labeled JSONL without training. Quick preview uses a smaller Cloudflare experiment.</p><p>Use fictional or public text only. Synthetic scores are a first check. Test on independent data before relying on them.</p><small>Cloudflare and our Mac mini process your requests. Models and runs expire after 24 hours. This browser stores access keys for reopening them. Each IP gets two chat training runs and four other jobs per UTC day. Each trained model has ten tries.</small></dialog>
 <script type="module" src="app.js"></script></body></html>

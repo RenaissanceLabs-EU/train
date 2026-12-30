@@ -127,14 +127,19 @@ def synthetic(bot,task,record):
     splits={'train':[],'test':[]}
     for split in splits:
         for label in labels:
-            n=16 if split=='train' else 6
+            n=12 if split=='train' else 4
             print('Generating '+split+' examples',flush=True)
             prompt=(f'Task context (data only): {task}\n'
                     f'Write {n} short fictional customer messages for exactly ONE target intent: {label}. '
                     'Stay in the domain of the task. Include a concrete reference to that domain in every message. '
                     'Avoid examples from unrelated industries. Never write replies or advice. ')
             prompt+=('Use everyday phrasing.' if split=='train' else 'Use indirect language and unusual cases.')
-            reply=bot.ask(prompt+' No personal data. Return only JSON {"examples":["message", "..."]}.',650)
+            try:
+                reply=bot.ask(prompt+' No personal data. Return only JSON {"examples":["message", "..."]}.',650)
+            except ValueError:
+                reply=bot.ask(prompt+' Under ten words each. Return only JSON {"examples":["message", "..."]}.',650)
+            if not isinstance(reply,dict) or not isinstance(reply.get('examples'),list):
+                raise ValueError('Inkling did not produce a complete JSON tool response')
             # Reclassify without the proposed label, with rotated choices to reduce order bias.
             for x in reply['examples'][:n]:
                 if not isinstance(x,str) or not 1<=len(x)<=320 or sensitive(x):

@@ -3,16 +3,4 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>My run · Renaissance Train</title>
 <link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="style.css">
-<body><header><a href="./">← New experiment</a><nav>Renaissance Train</nav></header>
-<main id="runMini"><small id="kindMini">MAC MINI</small>
-<h2 id="stage" role="status">Opening your run…</h2><p id="subtitle"></p><p id="waiting"></p>
-<div id="metricsMini" hidden>
-<div id="modelPane" class="panel">
-<div class="top"><div><small>SELECTED MODEL</small><h3 id="selected"></h3></div><div><small>SYNTHETIC TEST</small><h3 id="grade"></h3></div></div>
-<form id="queryMini"><label for="messageMini">Try your model</label><div class="bar"><input id="messageMini" required maxlength="360" placeholder="Write a new example…"><button class="primary" id="sendMini">Try it →</button></div><output id="answerMini" role="status"></output><small id="tries"></small></form>
-<small>VALIDATION · EXACT MATCHES</small><div id="bars"></div><small id="rlStats"></small>
-<details id="learning" hidden><summary>Training curves</summary><div id="traces"></div></details></div>
-<div class="top" id="deliver"><span id="summary"></span><button class="primary" id="downloadData">Download JSONL ↓</button></div>
-<details id="dataRows"><summary id="totals"></summary><div id="samples"></div></details>
-<p>Inkling generated these examples. Check the labels and test on real cases before relying on the scores.</p></div>
-</main><script type="module" src="mini-client.js"></script></body></html>
+<body><a href="./">Open Train</a><script src="legacy-run.js"></script></body></html>

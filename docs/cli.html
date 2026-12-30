@@ -11,6 +11,10 @@
 open shop/report.html
 "$PY" train.pyz classify shop "Where is my package?"</pre>
 <a href="https://github.com/RenaissanceLabs-EU/train#run-a-local-agent-on-apple-silicon">Setup, public data and limitations ↗</a>
+<h3>Fine-tune a chat model</h3>
+<p>Train a rank-8 LoRA on Inkling Mini’s output layer. The lowest validation loss among three tuned epochs selects the adapter.</p>
+<pre style="text-align:left">"$PY" train.pyz finetune cards "Write two-sentence postcards about cities."
+echo '{"text":"Tell me about Rome."}' | "$PY" train.pyz chat cards</pre>
 <h3>Search Hugging Face</h3>
 <pre style="text-align:left">python3 train.pyz datasets live fineweb --limit 5
 python3 train.pyz models live qwen --limit 5</pre>

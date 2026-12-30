@@ -68,3 +68,34 @@ nav .pilotlink{display:inline-block;color:#923917}
 #learning{margin-top:16px;border-color:#fff3}
 #traces{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:12px}
 #traces svg{display:block;width:100%;margin-top:9px;background:linear-gradient(transparent 49%,#ffffff22 50%,transparent 51%);border-bottom:1px solid #fff4}
+#runMini{display:grid;grid-template-columns:minmax(320px,36%) minmax(0,1fr);gap:3%;max-width:1600px;width:95%;margin:0 auto 20px}
+#thread{display:flex;flex-direction:column;height:calc(100dvh - 106px);position:sticky;top:10px;min-width:0}
+#threadScroll{overflow:auto;padding:0 10px 12px 0;scrollbar-width:thin}
+#thread .top{padding:10px 0;color:#6b6d61}
+.userLine{margin:24px 0 24px auto;width:fit-content;max-width:92%;background:#fffef9;border:1px solid #dedcd0;border-radius:20px 20px 3px 20px;padding:13px 17px;white-space:pre-wrap}
+.replyLine{white-space:pre-wrap;border-left:2px solid #bc632f;padding-left:14px}
+#logMini{margin:10px 0;border:none;padding:0}
+#steps{color:#62685f;line-height:2;font-size:14px}
+#queryMini{width:100%;margin:auto 0 0;padding:16px}
+#messageMini{border:0;padding:8px 0;background:none;display:block}
+#queryMini .bar{margin:0;justify-content:space-between}
+#liveMini{min-height:calc(100dvh - 110px);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:18px}
+#liveMini h3{font:clamp(28px,3vw,48px)/1.1 F}
+#orbit{width:min(36vh,70%);aspect-ratio:1;position:relative;margin:24px auto;background:radial-gradient(closest-side,#ffba6b42,transparent)}
+#orbit i{position:absolute;inset:5% 19%;border:1px solid #ffcf8d88;border-radius:50%;transform:rotate(calc(var(--n)*7.5deg));animation:breathe 5s ease-in-out infinite alternate;animation-delay:calc(var(--n)*-.19s)}
+#orbit i:nth-child(3n){border-color:#a6e6c6a6}
+@keyframes breathe{to{transform:rotate(calc(100deg + var(--n)*7.5deg)) scale(.9,.65)}}
+#answerMini:not(:empty){font:15px/1.5 Arial;padding:12px 0}
+#answerMini button{margin-left:8px;text-decoration:underline}
+#modelPane .top{margin-bottom:26px;gap:20px;flex-wrap:wrap}
+#traces>div{min-width:0}
+#samples{white-space:pre-wrap}
+@media(prefers-reduced-motion:reduce){#orbit i{animation:none}}
+@media(max-width:900px){
+ #runMini{display:flex;flex-direction:column;width:92%;gap:20px}
+ #thread{position:static;height:auto}
+ #threadScroll{max-height:52dvh}
+ #liveMini{min-height:320px}
+ #orbit{width:130px;margin:6px auto}
+ #deliver{gap:10px}
+}

@@ -2,11 +2,23 @@
 
 [Web app](https://renaissance-train.birger-moell.workers.dev/) · [Portable CLI](https://renaissance-train.birger-moell.workers.dev/train.pyz) · [Managed pilot](PILOT.md)
 
-Turn a text classification task into a small, reproducible training experiment. The MIT-licensed CLI runs standalone and powers our private hosted Tinker runner. The browser never needs a Tinker key. The open source code excludes provider infrastructure and model weights.
+Turn a chat or text classification task into a small, reproducible training experiment. The MIT-licensed CLI runs standalone and powers our private hosted Tinker runner. The browser never needs a Tinker key. The open source code excludes provider infrastructure and model weights.
 
 ## Hosted Mac mini
 
-Describe two to five labels on the [Train website](https://renaissance-train.birger-moell.workers.dev/). Train a classifier, compare a label-reward policy or download synthetic examples. Reopen a run in the same browser and try the selected model for 24 hours. Use public or fictional text only. See [worker operations and limits](compute/README.md).
+Describe the replies you want on the [Train website](https://renaissance-train.birger-moell.workers.dev/). Watch Inkling draft conversations, train a LoRA and compare validation loss. Chat with the selected adapter in the same workspace. For labeled tasks, describe two to five categories. Train a classifier, compare a label-reward policy or download synthetic examples. Reopen a run in the same browser and try the selected model for 24 hours. Use public or fictional text only. See [worker operations and limits](compute/README.md).
+
+## Generative fine-tuning
+
+With the Apple silicon runtime described below, run the same job locally.
+
+```sh
+PY="$HOME/inkling2-mlx/.venv/bin/python"
+"$PY" train.pyz finetune cards "Write two-sentence postcards about cities. Start with Greetings."
+echo '{"text":"Paris in winter"}' | "$PY" train.pyz chat cards
+```
+
+The optional JSON field `history` is an array of objects with string fields `user` and `assistant`. The chat keeps up to three prior turns within its prompt budget. Keep the output directory private. It contains examples, a task manifest and the adapter. Use only your own trusted adapters.
 
 ## CLI
 

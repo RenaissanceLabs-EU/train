@@ -39,7 +39,7 @@ reduced.onchange=()=>{draw();if(!reduced.matches)requestAnimationFrame(animate)}
 $('#guide').onclick=()=>$('#info').showModal();$('#close').onclick=()=>$('#info').close()
 let design,requestBrief,editRows=[]
 const brief=$('#brief'),status=$('#status'),submit=$('#design')
-import {setupMini,startMini} from './mini-client.js'
+import {setupMini,startMini,closeMini} from './mini-client.js'
 const jobKind=$('#jobKind')
 setupMini(brief,submit,jobKind)
 const tasks=['Classify booking requests as move, keep, cancel or clarify. Return the confirmed weekday or unknown. Questions about availability must never move a booking.','Extract shipment status and whether a refund needs human review from short customer support messages.','Read a policy notice and decide if the change is proposed, adopted or in force. Flag cases with insufficient evidence.','Route support tickets to billing or account access based on the immediate blocker.']
@@ -55,7 +55,7 @@ $('#result').oninput=e=>{
 }
 $('#back').onclick=()=>{
  if(dirty&&!confirm('Discard your edits and return to the task?'))return
- $('#result').hidden=true;$('#home').hidden=false;draw();window.scrollTo(0,0);brief.focus({preventScroll:true})
+ closeMini();dirty=false;$('#result').hidden=true;$('#home').hidden=false;draw();window.scrollTo(0,0);brief.focus({preventScroll:true})
 }
 $('#prev').onclick=()=>select(current-1)
 $('#next').onclick=()=>select(current+1)
@@ -70,7 +70,7 @@ document.querySelectorAll('[data-use]').forEach(b=>b.onclick=async()=>{
  }catch{status.textContent='Unable to open demo. Please retry.'}
 })
 function show(plan,task,demo=false){
- const {result,...project}=plan;design=project;$('#bubble').textContent=task;requestBrief=task;editRows=[];status.textContent='';$('#saved').textContent=''
+ closeMini();const {result,...project}=plan;design=project;$('#bubble').textContent=task;requestBrief=task;editRows=[];status.textContent='';$('#saved').textContent=''
  dirty=false;$('#home').hidden=true;$('#result').hidden=false;document.querySelectorAll('#result details').forEach(d=>d.open=false);$('#title').textContent=plan.title.replace(/([a-z])([A-Z])/g,'$1 $2')
  $('#source').textContent=demo?'Demo · Synthetic data':'Synthetic data'
  const notes=$('#notes');notes.replaceChildren()
@@ -94,7 +94,8 @@ $('#designer').onsubmit=async e=>{
  if(jobKind.value!=='quick'){
   submit.disabled=jobKind.disabled=brief.disabled=true
   try{await startMini(jobKind.value,task)}
-  catch(error){status.textContent=error.message;submit.disabled=jobKind.disabled=brief.disabled=false}
+  catch(error){status.textContent=error.message}
+  finally{submit.disabled=jobKind.disabled=brief.disabled=false}
   return
  }
  submit.disabled=true;brief.disabled=true;submit.textContent='Building…'
