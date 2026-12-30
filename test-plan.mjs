@@ -25,3 +25,19 @@ assert.deepEqual(a.changes,{method:'baseline',budget:0})
 assert.deepEqual(a.datasets,['swedish','safe'])
 assert.equal(a.model,'')
 console.log('Upload, CLI quota and planner response checks passed.')
+const ask=async run=>{
+ env.AI.run=run
+ const req=new Request(origin+'/api/advise',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','Content-Length':'130'},body:JSON.stringify({messages:[{role:'user',text:'I want a small models that helps rewrite Swedish government language in Klartext'}]})})
+ return advise(req,env)
+}
+let calls=0
+const retry=await ask(async()=>{
+ if(!calls++)return {response:'{"reply":'}
+ return {output:[{type:'message',content:[{text:'{"reply":"Ready",'}, {text:'"changes":{"method":"baseline"}}'}]}]}
+})
+assert.equal(calls,2)
+assert.equal((await retry.json()).changes.method,'baseline')
+assert.equal((await ask(async()=>({response:{reply:'Ready'}}))).status,200)
+assert.equal((await ask(async()=>({response:'broken'}))).status,502)
+assert.equal((await ask(async()=>{throw Error('offline')})).status,503)
+console.log('Recovery, split responses and provider errors passed.')

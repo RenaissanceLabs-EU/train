@@ -23,6 +23,32 @@ async function store(method,arg){
  })
 }
 function info(text){$('thinking').textContent=text}
+function recovery(p,reason){
+ const last=p.messages.at(-1)
+ if(last?.role!=='user')return
+ const rewrite=/rewrit|simplif|plain language|klarspråk|klartext/i.test(p.plan.objective)
+ const starter=rewrite?{
+  method:'Compare a small instruction model with a plain-language prompt before fine-tuning.',
+  data:'Pair original passages with reviewed rewrites. Keep whole documents apart across training and evaluation.',
+  evaluation:'Have readers check clarity. Flag changed names, dates, amounts, obligations and exceptions.',
+  next:'Collect ten representative passages and review the baseline rewrites with a subject expert.',
+  question:'Which documents should we start with?'
+ }:{
+  method:'Test a simple baseline on representative examples before choosing a training method.',
+  data:'Collect input and expected output pairs. Reserve separate examples for evaluation.',
+  evaluation:'Compare the baseline and candidate on the same held-out examples. Review the most costly mistakes.',
+  next:'Write five examples and mark what a good response must include.',
+  question:'Which mistakes would make the model unusable?'
+ }
+ if(!p.messages.some(m=>m.role==='assistant')){
+  for(const [k,v] of Object.entries(starter))if(!p.plan[k])p.plan[k]=v
+  p.starter=true
+ }
+ info((reason||'The last message has no reply yet.')+(p.starter?' Showing a local starter plan.':' Your existing plan is unchanged.'))
+ const retry=node($('thinking'),'button','Retry message','seePlan')
+ retry.id='retryAdvice'
+ retry.onclick=()=>talk(last.text)
+}
 async function recent(){
  const all=await store('getAll')
  const box=$('planRecent');box.replaceChildren()
@@ -74,6 +100,7 @@ function show(p){
  history.replaceState(null,'','#plan='+p.id)
  lock(false);info('');page('outline');render()
  $('savePlan').textContent='On device'
+ if(p.messages.at(-1)?.role==='user'){recovery(p);render();save()}
  window.scrollTo(0,0)
 }
 export function beginPlan(task){
@@ -162,7 +189,7 @@ async function advise(p,tools){
   uploads:meta(p).map(f=>({fields:f.fields.slice(0,12).map(k=>k.slice(0,50)),rows:f.rows,pairs:f.pairs,count:f.count,incomplete:f.incomplete,duplicates:f.duplicates})),
   selected:p.selected.slice(-20).map(x=>[x.kind,x.id]),tools:tools||undefined}
  const response=await fetch('/api/advise',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input),signal:AbortSignal.timeout(90000)})
- const result=await response.json()
+ const result=await response.json().catch(()=>{throw Error('The planner returned an unreadable response.')})
  if(!response.ok)throw Error(result.error||'Shorten this brief or try again.')
  return result
 }
@@ -189,7 +216,11 @@ async function talk(text,manual=false){
  const p=project,version=epoch
  lock(true)
  if(!manual){
-  p.messages.push({role:'user',text})
+  const last=p.messages.at(-1)
+  if(last?.role!=='user'||last.text!==text){
+   p.messages.push({role:'user',text})
+   delete p.retryEdits
+  }
   $('follow').value=''
   if(!p.plan.objective)p.plan.objective=text.slice(0,700)
   render();save()
@@ -200,7 +231,7 @@ async function talk(text,manual=false){
   const a=await advise(p,tools)
   if(version!==epoch)return
   for(const [k,v] of Object.entries(a.changes)){
-   if(before[k]===p.plan[k]&&document.activeElement?.dataset.field!==k)p.plan[k]=v
+   if(!p.retryEdits?.[k]&&before[k]===p.plan[k]&&document.activeElement?.dataset.field!==k)p.plan[k]=v
   }
   render();save()
   return a
@@ -210,6 +241,7 @@ async function talk(text,manual=false){
   const a=manual?{datasets:[text],model:''}:await update()
   if(version!==epoch)return
   if(!manual){
+   delete p.starter
    draft={role:'assistant',text:a.reply}
    p.messages.push(draft);render();save()
   }
@@ -224,11 +256,12 @@ async function talk(text,manual=false){
   info('')
  }catch(e){
   if(version!==epoch)return
-  info(e.message)
-  if(!manual&&!draft)$('follow').value=text
+  const reason=e.name==='TimeoutError'?'The planner timed out.':e instanceof TypeError?'Connection interrupted.':e.message
+  if(!manual&&!draft)recovery(p,reason)
+  else info(reason)
  }finally{
   if(version===epoch){
-
+   if(draft)delete p.retryEdits
    lock(false);render();save()
   }
  }
@@ -265,7 +298,7 @@ async function handoff(pack){
  try{
   const uploads=meta(p).map(x=>({...x,path:include?x.path:null}))
   const spec={schema:'renaissance.train/v1',id:p.id,modified:new Date(p.modified).toISOString(),
-   plan:p.plan,allowPublicSearch:p.allowSearch!==false,selected:p.selected,uploads,messages:p.messages,tools:p.history,execution:'proposal only'}
+   plan:p.plan,localStarter:!!p.starter,allowPublicSearch:p.allowSearch!==false,selected:p.selected,uploads,messages:p.messages,tools:p.history,execution:'proposal only'}
   const json=JSON.stringify(spec,null,2)
   if(!pack)return download('experiment.json',json,'application/json')
   const files={'experiment.json':strToU8(json)}
@@ -288,6 +321,7 @@ export function setupPlanner(){
  for(const field of document.querySelectorAll('[data-field]')){
   field.oninput=()=>{
    if(!field.validity.valid)return
+   if(project.messages.at(-1)?.role==='user')(project.retryEdits??={})[field.dataset.field]=true
    project.plan[field.dataset.field]=field.type==='number'?(field.value===''?null:Number(field.value)):field.value
    save()
   }

@@ -160,3 +160,4 @@ nav .pilotlink{display:inline-block;color:#923917}
 @media(prefers-reduced-motion:no-preference){#discussion:has(#sendPlan:disabled) #thinking::before{animation:waiting 2.4s linear infinite}}
 .cliHint{margin:12px 0;padding:12px 14px;border-left:2px solid #6c907a;background:#eaf0e8;color:#284638;font-size:14px}
 #searchOpt{width:auto;accent-color:#245241}
+#retryAdvice{display:block;font-weight:bold;text-decoration:underline}

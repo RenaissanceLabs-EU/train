@@ -39,7 +39,7 @@ reduced.onchange=()=>{draw();if(!reduced.matches)requestAnimationFrame(animate)}
 $('#guide').onclick=()=>$('#info').showModal();$('#close').onclick=()=>$('#info').close()
 let design,requestBrief,editRows=[]
 const brief=$('#brief'),status=$('#status'),submit=$('#design')
-import {setupPlanner,beginPlan,closePlan} from './planner.js'
+import {setupPlanner,beginPlan,closePlan} from './planner.js?v=planner2'
 import {setupMini,startMini,closeMini} from './mini-client.js'
 const jobKind=$('#jobKind')
 setupMini(brief,submit,jobKind)
