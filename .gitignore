@@ -1,0 +1,7 @@
+.venv/
+.wrangler/
+node_modules/
+__pycache__/
+.env*
+.dev.vars*
+experiment/

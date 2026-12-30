@@ -1,0 +1,94 @@
+{
+  "title": "Booking changes",
+  "instruction": "Return only a JSON object with two string fields. action is move for a clear request to change, keep for explicit confirmation, cancel for cancellation, or clarify for uncertainty and availability questions. weekday is the lowercase English weekday associated with the confirmed action, or unknown if none. For clarify always use unknown.",
+  "risk": "A question about availability triggers a booking change.",
+  "baseline": "Compare a keyword rule against prompted Inkling. Check false moves separately before adapting the model.",
+  "review": "Does \u201cCan I change to Tuesday?\u201d authorize a change, or should the agent ask for confirmation?",
+  "rl": "Only try exact-match rewards after resolving ambiguous intent. Check that always answering clarify cannot appear successful.",
+  "examples": [
+    {
+      "input": "I need to move my reservation to Friday.",
+      "output": {
+        "action": "move",
+        "weekday": "friday"
+      }
+    },
+    {
+      "input": "Please cancel my booking for next week.",
+      "output": {
+        "action": "cancel",
+        "weekday": "unknown"
+      }
+    },
+    {
+      "input": "I want to keep my current dates.",
+      "output": {
+        "action": "keep",
+        "weekday": "unknown"
+      }
+    },
+    {
+      "input": "Can I change to a Tuesday night?",
+      "output": {
+        "action": "move",
+        "weekday": "tuesday"
+      }
+    },
+    {
+      "input": "Do you have rooms available on Saturday?",
+      "output": {
+        "action": "clarify",
+        "weekday": "unknown"
+      }
+    },
+    {
+      "input": "I'm not sure if I should adjust my dates.",
+      "output": {
+        "action": "clarify",
+        "weekday": "unknown"
+      }
+    },
+    {
+      "input": "Please cancel my Saturday reservation.",
+      "output": {
+        "action": "cancel",
+        "weekday": "saturday"
+      }
+    },
+    {
+      "input": "I would like to keep the booking for Monday.",
+      "output": {
+        "action": "keep",
+        "weekday": "monday"
+      }
+    },
+    {
+      "input": "Shift my stay to Thursday, please.",
+      "output": {
+        "action": "move",
+        "weekday": "thursday"
+      }
+    },
+    {
+      "input": "Can we stay on the same day, or maybe move to Sunday?",
+      "output": {
+        "action": "clarify",
+        "weekday": "unknown"
+      }
+    },
+    {
+      "input": "Do you have any rooms left for Friday?",
+      "output": {
+        "action": "clarify",
+        "weekday": "unknown"
+      }
+    },
+    {
+      "input": "Delete my reservation now.",
+      "output": {
+        "action": "cancel",
+        "weekday": "unknown"
+      }
+    }
+  ]
+}

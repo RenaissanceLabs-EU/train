@@ -1,0 +1,2 @@
+tinker==0.43.0
+tinker-cookbook==0.9.0

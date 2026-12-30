@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Train · Renaissance Labs</title>
+<meta name="description" content="Describe a task and design a Tinker experiment with synthetic data, scoring and model training.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://renaissance-train.birger-moell.workers.dev; object-src 'none'; base-uri 'none'">
+<link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="style.css">
+<body><header><a class="brand" href="https://renaissancelabs.eu/"><img src="assets/favicon.png" alt="">Renaissance Labs</a><span class="slash">/</span>Train
+<nav><button id="guide">How it works</button><a href="https://tinker-docs.thinkingmachines.ai/" target="_blank" rel="noopener">Tinker docs ↗</a></nav></header>
+<main>
+<section id="intro"><canvas aria-hidden="true"></canvas>
+<div class="tag">01 &nbsp; / &nbsp; Experiment designer</div>
+<h1>What should your<br>model <em>learn?</em></h1>
+<p>Describe one decision or extraction task. Get a runnable Tinker experiment with example data, scoring and training code.</p>
+</section>
+<form id="designer"><label for="brief">Describe your use case</label><textarea id="brief" minlength="15" maxlength="1800" required placeholder="Our support team reads shipment emails. Extract the delivery status and flag refunds that need human review…"></textarea>
+<div class="bar"><span id="meter">0 / 1,800</span><button class="primary" id="design">Design experiment <b>↗</b></button></div></form>
+<div id="notice">Send only fictional or public information. Cloudflare Workers AI processes your brief. No Tinker key needed to design.</div>
+<div id="status" role="status"></div>
+<div id="examples"><small>Try an example</small><button data-use="0">Booking changes ↗</button><button data-use="1">Shipment emails ↗</button><button data-use="2">Policy monitoring ↗</button></div>
+<section id="result" hidden><div class="tag">02 &nbsp; / &nbsp; Review the experiment</div><h2 id="title"></h2>
+<p id="source"></p><div id="notes"></div>
+<label for="instruction">Student model instructions</label><textarea id="instruction"></textarea>
+<div class="tag">03 &nbsp; / &nbsp; Check the labels</div><h2>Training & validation</h2>
+<p>Edit the examples before export. The scorer compares every field exactly. Use short, unambiguous answers.</p>
+<div id="rows"></div><div class="tag">04 &nbsp; / &nbsp; Run with Tinker</div>
+<h2>Start with a baseline.</h2><p>Compare the base model with one supervised LoRA epoch. Only try the optional reinforcement learning step if the labels can be checked reliably.</p>
+<div id="summary"></div><button id="download" class="primary">Download experiment ↓</button><span id="saved" role="status"></span>
+<details open><summary>Run locally</summary><p>Unzip the project. Open a terminal in its folder and use Python 3.12.</p><pre>python3 run.py check
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python run.py prepare</pre>
+<p>For paid runs, set TINKER_API_KEY in your terminal, check the <a href="https://thinkingmachines.ai/tinker/" target="_blank" rel="noopener">current pricing ↗</a> and choose one command. Training includes a baseline. No paid job runs on this website.</p>
+<pre># Generate four additional candidates
+python run.py generate --approve
+# Evaluate base and train the adapter
+python run.py train --approve</pre>
+<p>Inspect scores and checkpoint references in runs/. See README.md for standalone evaluation, adding reviewed training rows and optional RL.</p></details></section>
+</main><footer><a href="https://renaissancelabs.eu/">Renaissance Labs ↗</a><a href="https://learn.renaissancelabs.eu/recipes/">Training recipes ↗</a></footer>
+<dialog><button id="close">Close ×</button><h2>From brief to experiment</h2><p>Describe the input, expected decision and most costly error. GPT-OSS 120B designs a structured subtask and twelve fictional examples. The site checks the format and rejects duplicate inputs. You decide if the labels are correct.</p><p>Download the Python project. Compare against a simple baseline, add reviewed examples, then train Inkling-2-Small using your own Tinker account. The optional reward step scores exact JSON matches.</p><p>This is a small feasibility test. Four synthetic validation examples cannot establish real-world accuracy. Use independent, permissioned data for a final test.</p><p>Preview limits apply. The service uses a daily hash of your IP for rate limiting. No project history is saved by the app. Download before leaving.</p></dialog>
+<script type="module" src="app.js"></script></body></html>
