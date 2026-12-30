@@ -55,6 +55,10 @@ def predict(model, text):
 def main():
     parser = argparse.ArgumentParser(prog='train',description='Renaissance Train · open source Tinker experiments')
     subs = parser.add_subparsers(dest='command', required=True)
+    subs.add_parser('preferences',help='Generate synthetic preference pairs')
+    if len(sys.argv)>1 and sys.argv[1]=='preferences':
+        import preferences
+        return preferences.main()
     subs.add_parser('finetune',help='Train a full-vocabulary Inkling LM head LoRA')
     subs.add_parser('chat',help='Generate an answer with a saved LoRA using JSON on stdin')
     if len(sys.argv)>1 and sys.argv[1] in ('finetune','chat'):

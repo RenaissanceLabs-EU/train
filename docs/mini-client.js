@@ -1,6 +1,7 @@
+import {routeJob} from './intent.mjs'
 const $=id=>document.getElementById(id)
 const random=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('')
-const names={generate:'Inkling chat',train:'Classifier',rl:'Classifier + RL',data:'Synthetic dataset'}
+const names={preferences:'Preference pairs',generate:'Inkling chat',train:'Classifier',rl:'Classifier + RL',data:'Synthetic dataset'}
 const keyName='mini-browser-key'
 function runs(){
  try{return JSON.parse(localStorage.getItem('mini-runs')||'[]').filter(x=>x.expires>Date.now())}catch{return []}
@@ -41,11 +42,12 @@ export function setupMini(brief,submit,kind){
  if(initial)openRun(initial)
  const update=()=>{
   const quick=kind.value==='quick'
-  brief.placeholder=kind.value==='generate'?'Write two-sentence postcards with a vivid detail about each place…':'Sort bookstore messages into shipping or returns…'
+  const pairs=routeJob(kind.value,brief.value)==='preferences'
+  brief.placeholder=pairs?'Make RL data for Swedish Klarspråk…':kind.value==='generate'?'Write two-sentence postcards with a vivid detail about each place…':'Sort bookstore messages into shipping or returns…'
   brief.maxLength=quick?1800:360
   $('meter').textContent=brief.value.length>300?brief.value.length+' / '+brief.maxLength:''
-  submit.textContent=kind.value==='data'?'Generate ↑':quick?'Preview ↑':'Train model ↑'
-  $('notice').textContent=quick?'Public or fictional text only · Cloudflare AI':'Public or fictional text only · Mac mini · Runs expire in 24h'
+  submit.textContent=pairs?'Generate pairs ↑':kind.value==='data'?'Generate ↑':quick?'Preview ↑':'Train model ↑'
+  $('notice').textContent=pairs?'Preference pairs · Data only · Public or fictional text only':quick?'Public or fictional text only · Cloudflare AI':'Public or fictional text only · Mac mini · Runs expire in 24h'
  }
  kind.onchange=brief.oninput=update
  update()
@@ -65,6 +67,7 @@ export async function startMini(kind,text){
   return
  }
  const id=random(16)
+ kind=routeJob(kind,text)
  const job=await request('submit',{id,text,kind})
  const run={id,kind,text,expires:job.expires}
  localStorage.setItem('mini-runs',JSON.stringify([run,...runs()]))
@@ -77,30 +80,57 @@ function block(parent,tag,text){
 }
 function display(job){
  const r=job.result
- $('stage').textContent=job.kind==='data'?'Dataset ready':'Your model is ready'
+ const pairs=job.kind==='preferences'
+ const dataset=pairs||job.kind==='data'
+ $('stage').textContent=dataset?'Dataset ready':'Your model is ready'
  const chat=job.kind==='generate'
- $('subtitle').textContent=chat?'Try a message below. I’ll use your saved adapter for each reply.':r.labels.join('  ·  ')
+ $('subtitle').textContent=pairs?'I drafted preference pairs for review. Uncheck any pair that changes the meaning or loses a detail. No model was trained.':chat?'Try a message below. I’ll use your saved adapter for each reply.':r.labels.join('  ·  ')
  $('liveMini').hidden=true
- $('modelPane').hidden=job.kind==='data'
- $('dataRows').open=job.kind==='data'
+ $('modelPane').hidden=dataset
+ $('dataRows').open=dataset
  $('barLabel').hidden=chat
  $('learning').open=chat
  $('learning').hidden=true
  for(const id of ['samples','bars','traces','rlStats'])$(id).replaceChildren()
  $('waiting').hidden=true
  $('metricsMini').hidden=false
- $('downloadData').onclick=()=>{
-  const url=URL.createObjectURL(new Blob([r.examples.map(x=>JSON.stringify(x)).join('\n')+'\n'],{type:'application/x-ndjson'}))
+ const excluded=new Set()
+ const download=$('downloadData')
+ download.disabled=false
+ download.textContent='Download JSONL ↓'
+ download.onclick=()=>{
+  const url=URL.createObjectURL(new Blob([r.examples.filter(x=>!excluded.has(x)).map(x=>JSON.stringify(x)).join('\n')+'\n'],{type:'application/x-ndjson'}))
   const a=document.createElement('a');a.href=url;a.download='synthetic-'+job.id.slice(0,6)+'.jsonl';a.click()
   setTimeout(()=>URL.revokeObjectURL(url),20000)
  }
- $('totals').textContent=r.counts.train+' training · '+r.counts.validation+' validation'+(chat?'':' · '+r.counts.test+' test')
+ $('totals').textContent=r.counts.train+' training · '+r.counts.validation+' validation'+(chat||pairs?'':' · '+r.counts.test+' test')
  $('summary').textContent=r.examples.length+' synthetic examples · '+Math.round(r.elapsed_seconds)+'s'
  for(const row of r.examples){
   const cell=block($('samples'),'div','')
+  if(pairs){
+   const label=block(cell,'label','')
+   const check=block(label,'input','')
+   check.type='checkbox'
+   check.checked=true
+   block(label,'span','Include in download · '+row.split)
+   check.onchange=()=>{
+    if(check.checked)excluded.delete(row)
+    else excluded.add(row)
+    const n=r.examples.length-excluded.size
+    download.disabled=!n
+    download.textContent='Download '+n+' pairs ↓'
+   }
+   block(cell,'small','Prompt')
+   block(cell,'p',row.prompt)
+   block(cell,'strong','Preferred')
+   block(cell,'p',row.chosen)
+   block(cell,'strong','Rejected')
+   block(cell,'p',row.rejected)
+   continue
+  }
   block(cell,'small',row.split+(chat?'':' · '+row.output.label));block(cell,'p',row.input);if(chat)block(cell,'p',row.output)
  }
- if(job.kind==='data'){
+ if(dataset){
   $('dataRows').open=true
   $('modelPane').hidden=true
   $('stage').textContent='Your dataset is ready'
@@ -174,7 +204,7 @@ function openRun(run){
  const message=$('messageMini')
  message.value=''
  $('editMini').onclick=()=>{
-  $('jobKind').value=run.kind
+  $('jobKind').value=routeJob(run.kind,run.text||'')
   $('brief').value=run.text||''
   $('brief').oninput()
   $('status').textContent=''
@@ -183,11 +213,13 @@ function openRun(run){
  window.scrollTo(0,0)
  const scroll=()=>{$('threadScroll').scrollTop=$('threadScroll').scrollHeight}
  function fail(reason,reconnect=false){
-  $('stage').textContent=reason
+  const reroute=routeJob(run.kind,run.text||'')!==run.kind
+  $('subtitle').textContent=reroute?'This run tried to classify messages. Generate preferred and rejected replies from the same brief instead.':''
+  $('stage').textContent=reroute?'This task needs preference pairs':reason
   $('liveTitle').textContent=reconnect?'Connection interrupted':'Experiment stopped'
   $('orbit').hidden=$('waiting').hidden=true
   $('retryMini').hidden=false
-  $('retryMini').textContent=reconnect?'Reconnect':'Edit and retry'
+  $('retryMini').textContent=reroute?'Review brief and retry':reconnect?'Reconnect':'Edit and retry'
   $('retryMini').onclick=reconnect?()=>openRun(run):$('editMini').onclick
  }
  function line(text,user=false){
@@ -207,7 +239,7 @@ function openRun(run){
    if(j.state==='ready'){
     $('logMini').open=false
     display(j)
-    if(j.kind!=='data')composer(j)
+    if(!['data','preferences'].includes(j.kind))composer(j)
     return
    }
    $('stage').textContent=$('liveTitle').textContent=j.stage

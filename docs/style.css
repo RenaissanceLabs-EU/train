@@ -99,3 +99,7 @@ nav .pilotlink{display:inline-block;color:#923917}
  #orbit{width:130px;margin:6px auto}
  #deliver{gap:10px}
 }
+#samples label{display:flex;gap:8px;align-items:center;margin:4px 0 16px;cursor:pointer}
+#samples input[type=checkbox]{width:17px;height:17px;accent-color:#245241}
+#samples strong{display:block;font:14px M;margin-top:12px}
+#samples div:has(input:not(:checked)) p{opacity:.55}

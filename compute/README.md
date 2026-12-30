@@ -31,3 +31,9 @@ Classification jobs get four minutes of CLI time. The worker stops training afte
 The browser stores a random access key and recent briefs in localStorage. Expired entries are pruned on the next visit. Clearing browser data loses access. A run URL alone cannot retrieve outputs. Only fictional or public prompts should be used. Pending inputs are retained while processing. Completed examples and scores are accessible for 24 hours from submission. Individual prediction jobs expire within 30 minutes. Completed conversation pairs remain with the parent run for its lifetime. The worker keeps a model manifest and the winning weights if needed and removes job folders after 24 hours when online. The server discards stale queue records and rejects late completions. No remote command, model path or executable is accepted from a visitor.
 
 Run `node test-mini.mjs` with Node 20+ for queue tests and `python test_auto.py` with the CLI test dependencies for local regression tests.
+
+## Preference data
+
+“Make RL data for Swedish Klarspråk” routes to the preference generator even in Classifier + RL mode. Explicit classification tasks keep the selected mode. Select Preference pairs for other briefs. The equivalent local command is `python train.pyz preferences output "Make RL data for Swedish Klarspråk"` with the Inkling environment. The output directory must be new.
+
+Inkling drafts both alternatives. These are synthetic preferences for review, without human rankings or policy training. Inspect the facts, wording and choice of winner before use. Uncheck weak examples before downloading. Selections apply only to the current download. Split the JSONL on the split field before training. The small validation split is a smoke test.

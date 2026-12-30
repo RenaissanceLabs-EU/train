@@ -18,6 +18,8 @@ API = 'https://renaissance-train.birger-moell.workers.dev/api/mini/'
 CLI = [sys.executable, '-I', '-u', str(ROOT/'train.pyz')]
 ID = re.compile('[a-f0-9]{32}')
 STAGES = {
+    'Drafting preference pairs':'Writing preferred and alternative replies',
+    'Screening preference pairs':'Checking pairs for duplicates and sensitive data',
     'Drafting conversations':'Writing example conversations',
     'Encoding assistant tokens':'Preparing reply tokens',
     'LoRA epoch 1':'Training LoRA · 1 of 3',
@@ -57,6 +59,7 @@ class JobError(Exception):
 def explain(stderr, code):
     for marker, message in (
         ('time limit reached', 'The experiment ran out of time. Try a narrower task.'),
+        ('Too few preference pairs', 'Too few distinct answers passed screening. Describe what makes a better answer.'),
         ('Too few clean examples', 'Too few examples passed screening. Try two more distinct labels.'),
         ('Too few distinct examples', 'Inkling repeated its examples. Describe a wider range of requests.'),
         ('complete JSON tool response', 'Inkling could not format the examples. Retry with one concrete example.'),
@@ -74,7 +77,7 @@ def explain(stderr, code):
 
 def process(task, progress):
     ident,kind,text = task['id'],task['kind'],task['text']
-    if not ID.fullmatch(ident) or kind not in ('predict','train','rl','data','generate') or not 1<=len(text)<=360:
+    if not ID.fullmatch(ident) or kind not in ('predict','train','rl','data','generate','preferences') or not 1<=len(text)<=360:
         raise ValueError('Invalid request')
     folder = JOBS/ident
     chat=False
@@ -85,6 +88,8 @@ def process(task, progress):
         manifest=json.loads((folder/'model.json').read_text())
         chat=manifest.get('adapter')=='generative.safetensors'
         args = ['chat',str(folder)] if chat else ['classify','--',str(folder),text]
+    elif kind=='preferences':
+        args = ['preferences','--',str(folder),text]
     elif kind=='generate':
         args = ['finetune','--',str(folder),text]
     else:
@@ -132,7 +137,9 @@ def process(task, progress):
     report=json.loads((folder/'report.json').read_text())
     if report['stage']!='Complete':
         raise ValueError('Incomplete run')
-    if kind=='generate':
+    if kind=='preferences':
+        result={k:report[k] for k in ('counts','examples','elapsed_seconds')}
+    elif kind=='generate':
         result={k:report[k] for k in ('counts','selected','elapsed_seconds','lora','examples')}
     else:
         result={k:report[k] for k in ('labels','counts','elapsed_seconds','candidates','selected','test','rl','skipped','synthetic_disagreements') if k in report}
@@ -144,7 +151,7 @@ def process(task, progress):
     if len(json.dumps(result,ensure_ascii=False).encode())>72000:
         raise ValueError('Oversized results')
     # The inference path only needs a trusted manifest and the winning weights.
-    if kind=='data':
+    if kind in ('data','preferences'):
         shutil.rmtree(folder)
     else:
         manifest=json.loads((folder/'model.json').read_text())

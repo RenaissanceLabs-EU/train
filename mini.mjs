@@ -1,3 +1,4 @@
+import {routeJob} from './docs/intent.mjs'
 // The public queue and paid pilot use independent credentials and storage.
 const minute=60000,day=1440*minute
 const failure=error=>({error})
@@ -117,8 +118,9 @@ export async function mini(req,env){
   if(!['status','submit'].includes(op)||!valid(body.id)||req.headers.get('Origin')!==url.origin)return reply({},403)
   data={id:body.id,owner:hex(await hash(token))}
   if(op==='submit'){
-   const {kind,text,parent}=body
-   if(!['train','rl','data','generate','predict'].includes(kind))return reply({error:'Unknown job type. Refresh Train.'},400)
+   const {text,parent}=body
+   const kind=typeof text==='string'?routeJob(body.kind,text):body.kind
+   if(!['train','rl','data','generate','preferences','predict'].includes(kind))return reply({error:'Unknown job type. Refresh Train.'},400)
    if(kind==='predict'&&!valid(parent))return reply({error:'Reopen the model before sending a message.'},400)
    if(typeof text!=='string'||text.trim().length<(kind==='predict'?1:15)||text.length>360)
     return reply({error:kind==='predict'?'Send 1 to 360 characters.':'Describe the task in 15 to 360 characters.'},400)
