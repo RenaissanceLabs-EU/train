@@ -1,0 +1,13 @@
+Continue in Codex, Antigravity or another agent
+
+Extract this archive into a project folder. Open it in your agent and ask it to read SKILL.md and experiment.json and continue from the next step. The JSON file is self-contained for planning. Local files are only included when explicitly selected during export.
+
+Optional MCP connection
+
+Use Python 3.12 and install the Python SDK in a virtual environment with pip install "mcp>=1.12,<2". Download train.pyz from the Renaissance Train CLI page or build it from the RenaissanceLabs-EU/train repository. Review and trust the CLI before running it.
+
+Configure a local stdio server with the virtual environment's absolute Python path as the executable. Use these arguments, replacing the example paths.
+
+["/absolute/path/train.pyz", "mcp", "/absolute/path/experiment.json"]
+
+The server reads the fixed spec at launch. Restart it after editing. It exposes read_experiment, suggest_strategy, search_models and search_datasets. Search terms go to the public Hugging Face API. The server cannot start training, change project files or read uploaded rows. No Train account or hosted browser key is required.

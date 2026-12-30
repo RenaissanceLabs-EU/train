@@ -6,7 +6,7 @@ const keyName='mini-browser-key'
 function runs(){
  try{return JSON.parse(localStorage.getItem('mini-runs')||'[]').filter(x=>x.expires>Date.now())}catch{return []}
 }
-async function request(op,data={}){
+export async function request(op,data={}){
  const headers={'Content-Type':'application/json'}
  if(op!=='health'){
   if(!localStorage.getItem(keyName))localStorage.setItem(keyName,random(32))
@@ -42,6 +42,14 @@ export function setupMini(brief,submit,kind){
  if(initial)openRun(initial)
  const update=()=>{
   const quick=kind.value==='quick'
+  if(kind.value==='plan'){
+   brief.maxLength=1200
+   brief.placeholder='I want a small model that rewrites Swedish government letters in plain language…'
+   $('meter').textContent=''
+   submit.textContent='Plan ↑'
+   $('notice').textContent='Public briefs only · AI planning and public search · Files stay local'
+   return
+  }
   const pairs=routeJob(kind.value,brief.value)==='preferences'
   brief.placeholder=pairs?'Make RL data for Swedish Klarspråk…':kind.value==='generate'?'Write two-sentence postcards with a vivid detail about each place…':'Sort bookstore messages into shipping or returns…'
   brief.maxLength=quick?1800:360
@@ -52,7 +60,7 @@ export function setupMini(brief,submit,kind){
  kind.onchange=brief.oninput=update
  update()
  request('health').then(({online})=>{
-  if(!online)$('status').textContent='Mac mini offline. Choose Quick preview to keep working.'
+  if(!online&&kind.value!=='plan')$('status').textContent='Mac mini offline. Choose Quick preview to keep working.'
  }).catch(()=>{$('status').textContent='Could not reach the Mac mini. Quick preview is also available.'})
 }
 export async function startMini(kind,text){
@@ -185,6 +193,7 @@ export function closeMini(){
  if(location.hash.startsWith('#run='))history.replaceState(null,'',location.pathname)
 }
 function openRun(run){
+ window.dispatchEvent(new Event("leave-planner"))
  const token=++generation
  const current=()=>token===generation
  const chat=run.kind==='generate'

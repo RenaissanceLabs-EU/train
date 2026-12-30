@@ -77,10 +77,16 @@ def explain(stderr, code):
 
 def process(task, progress):
     ident,kind,text = task['id'],task['kind'],task['text']
-    if not ID.fullmatch(ident) or kind not in ('predict','train','rl','data','generate','preferences') or not 1<=len(text)<=360:
+    if not ID.fullmatch(ident) or kind not in ('predict','train','rl','data','generate','preferences','research') or not 1<=len(text)<=(1200 if kind=='research' else 360):
         raise ValueError('Invalid request')
     folder = JOBS/ident
     chat=False
+    if kind=='research':
+        progress('Running Train strategy and catalog tools')
+        env={k:os.environ[k] for k in ('HOME','PATH','TMPDIR','LANG') if k in os.environ}
+        output=subprocess.run(CLI+['research'],input=text,env=env,cwd=JOBS,text=True,timeout=45,
+                              stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,check=True)
+        return json.loads(output.stdout)
     if kind=='predict':
         if not ID.fullmatch(task['parent']):
             raise ValueError('Invalid model')

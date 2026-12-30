@@ -55,6 +55,11 @@ def predict(model, text):
 def main():
     parser = argparse.ArgumentParser(prog='train',description='Renaissance Train · open source Tinker experiments')
     subs = parser.add_subparsers(dest='command', required=True)
+    subs.add_parser('research',help='Run strategy and bounded Hub searches from JSON on stdin')
+    subs.add_parser('mcp',help='Serve a portable experiment and research tools over MCP stdio')
+    if len(sys.argv)>1 and sys.argv[1] in ('research','mcp'):
+        import research
+        return research.main()
     subs.add_parser('preferences',help='Generate synthetic preference pairs')
     if len(sys.argv)>1 and sys.argv[1]=='preferences':
         import preferences

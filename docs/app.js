@@ -39,11 +39,13 @@ reduced.onchange=()=>{draw();if(!reduced.matches)requestAnimationFrame(animate)}
 $('#guide').onclick=()=>$('#info').showModal();$('#close').onclick=()=>$('#info').close()
 let design,requestBrief,editRows=[]
 const brief=$('#brief'),status=$('#status'),submit=$('#design')
+import {setupPlanner,beginPlan,closePlan} from './planner.js'
 import {setupMini,startMini,closeMini} from './mini-client.js'
 const jobKind=$('#jobKind')
 setupMini(brief,submit,jobKind)
 const tasks=['Classify booking requests as move, keep, cancel or clarify. Return the confirmed weekday or unknown. Questions about availability must never move a booking.','Extract shipment status and whether a refund needs human review from short customer support messages.','Read a policy notice and decide if the change is proposed, adopted or in force. Flag cases with insufficient evidence.','Route support tickets to billing or account access based on the immediate blocker.']
 let current=0,dirty=false
+setupPlanner()
 function select(i){
  const total=editRows.length, count=total-4;current=(i+total)%total
  document.querySelectorAll('#rows article').forEach((a,n)=>a.hidden=n!==current)
@@ -55,7 +57,7 @@ $('#result').oninput=e=>{
 }
 $('#back').onclick=()=>{
  if(dirty&&!confirm('Discard your edits and return to the task?'))return
- closeMini();dirty=false;$('#result').hidden=true;$('#home').hidden=false;draw();window.scrollTo(0,0);brief.focus({preventScroll:true})
+ closePlan();closeMini();dirty=false;$('#result').hidden=true;$('#home').hidden=false;draw();window.scrollTo(0,0);brief.focus({preventScroll:true})
 }
 $('#prev').onclick=()=>select(current-1)
 $('#next').onclick=()=>select(current+1)
@@ -70,7 +72,7 @@ document.querySelectorAll('[data-use]').forEach(b=>b.onclick=async()=>{
  }catch{status.textContent='Unable to open demo. Please retry.'}
 })
 function show(plan,task,demo=false){
- closeMini();const {result,...project}=plan;design=project;$('#bubble').textContent=task;requestBrief=task;editRows=[];status.textContent='';$('#saved').textContent=''
+ closePlan();closeMini();const {result,...project}=plan;design=project;$('#bubble').textContent=task;requestBrief=task;editRows=[];status.textContent='';$('#saved').textContent=''
  dirty=false;$('#home').hidden=true;$('#result').hidden=false;document.querySelectorAll('#result details').forEach(d=>d.open=false);$('#title').textContent=plan.title.replace(/([a-z])([A-Z])/g,'$1 $2')
  $('#source').textContent=demo?'Demo · Synthetic data':'Synthetic data'
  const notes=$('#notes');notes.replaceChildren()
@@ -90,6 +92,7 @@ function show(plan,task,demo=false){
 }
 $('#designer').onsubmit=async e=>{
  e.preventDefault();const task=brief.value.trim()
+ if(jobKind.value==='plan'&&task.length>=3){beginPlan(task);return}
  if(task.length<15){status.textContent='Add a little more detail about the expected output.';return}
  if(jobKind.value!=='quick'){
   submit.disabled=jobKind.disabled=brief.disabled=true
@@ -216,7 +219,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')sidebar(false)})
 $('#new').onclick=()=>{
  if(submit.disabled){$('#cancel').click();return}
  if($('#home').hidden)$('#back').click()
- if(!$('#home').hidden){brief.value='';brief.oninput();sidebar(false);brief.focus()}
+ if(!$('#home').hidden){jobKind.value='plan';brief.value='';brief.oninput();sidebar(false);brief.focus()}
 }
 const storageKey='train-projects-v1'
 function recent(){

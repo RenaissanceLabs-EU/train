@@ -1,3 +1,4 @@
+import {advise} from './advisor.mjs'
 import {mini,queue} from './mini.mjs'
 import {pilot,ledger} from './pilot.mjs'
 import {train} from './docs/browser.js'
@@ -22,12 +23,12 @@ export class Limits extends DurableObject {
     storage.transactionSync(()=>ledger(storage.kv,'sweep',{}))
     if(storage.kv.get('active')?.length)await storage.setAlarm(Date.now()+60000)
   }
-  allow(ip){
+  allow(ip,advisor=false){
     const t=Date.now(), day=Math.floor(t/86400000), store=this.ctx.storage.kv
     const bucket=store.get('usage')||{}
     if(bucket.day!==day){bucket.day=day;bucket.total=0;bucket.visitors={}}
     const key=ip+"-"+Math.floor(t/3600000)
-    if(bucket.total>=32 || (bucket.visitors[key]||0)>=6)return false
+    if(bucket.total>=(advisor?240:32) || (bucket.visitors[key]||0)>=(advisor?40:6))return false
     bucket.visitors[key]=(bucket.visitors[key]||0)+1;bucket.total++
     store.put("usage",bucket);return true
   }
@@ -54,6 +55,7 @@ function validate(p){
 }
 export default {async fetch(req,env){
  const url=new URL(req.url)
+ if(url.pathname==='/api/advise')return advise(req,env)
  if(url.pathname.startsWith('/api/mini/'))return mini(req,env)
  if(url.pathname.startsWith('/api/pilot/')){
   try{return await pilot(req,env,design)}catch{return Response.json({error:'Pilot service unavailable. Check your account before retrying.'},{status:503})}

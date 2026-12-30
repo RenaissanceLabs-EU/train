@@ -103,3 +103,60 @@ nav .pilotlink{display:inline-block;color:#923917}
 #samples input[type=checkbox]{width:17px;height:17px;accent-color:#245241}
 #samples strong{display:block;font:14px M;margin-top:12px}
 #samples div:has(input:not(:checked)) p{opacity:.55}
+#planRecent{display:grid;gap:8px;max-height:23vh;overflow:auto;padding:0 6px}
+#planRecent:empty{display:none}
+#planRecent button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 0}
+#side #planRecent small{margin:0 0 3px}
+#designer .attach,.attach{color:#8f411f;white-space:nowrap}
+#planner{display:grid;grid-template-columns:minmax(320px,38%) minmax(0,1fr);gap:3%;max-width:1550px;width:95%;margin:0 auto 60px;overflow-wrap:anywhere}
+#discussion{display:flex;flex-direction:column;position:sticky;top:10px;height:calc(100dvh - 105px);min-width:0}
+#discussion>.top,#notebook>.top{min-height:44px;margin-bottom:16px}
+#dialogue{overflow:auto;scrollbar-width:thin;padding-right:10px;flex:1}
+#dialogue .userLine{margin-top:5px}
+.responsePlan{white-space:pre-wrap;margin:10px 0 20px;line-height:1.6}
+.seePlan,#jsonPlan,.sourceCard button{color:#984122;padding:7px 0;text-align:left}
+#thinking{color:#8f411f;font-size:14px;padding:12px 0}
+#askPlan{width:100%;margin:0;padding:16px}
+#follow{border:0;background:transparent;padding:4px 0}
+#planner h2{font-size:38px;margin-bottom:18px}
+#planner small,#actions{font:12px/1.6 M}
+#planner .modes{display:flex;width:auto;margin:0}
+#pages button{padding:9px 16px;border-radius:20px}
+#pages button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #33221118;color:#8f411f}
+#deletePlan{color:#756b5e;font-size:13px}
+#outline .panel{padding:25px 28px}
+#outline .panel textarea{background:transparent;color:inherit;padding:0;margin:10px 0 15px;border:0;font:clamp(23px,2.1vw,35px)/1.16 F;min-height:86px;field-sizing:content;max-height:240px}
+#outline .top{font-size:14px;flex-wrap:wrap}
+#outline input{width:100px;color:#fff;background:#fff1;border:1px solid #fff4;padding:6px}
+#outline input::placeholder{color:#eee}
+#fieldsPlan{display:grid;gap:16px;margin:20px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#fieldsPlan label{font:19px F}
+#fieldsPlan label:last-child{grid-column:1/-1}
+#fieldsPlan textarea{display:block;font:15px/1.5 Arial;margin-top:8px;min-height:110px;field-sizing:content;max-height:310px;border-radius:14px}
+#dropPlan{width:100%;border:1px dashed #b39171;border-radius:18px;padding:20px;background:#fff9ed}
+#lookup{margin:20px 0;padding:12px}
+#lookup .bar{margin:0}
+.sourceCard{margin:12px 0;padding:18px;background:#fffef9;border:1px solid var(--line);border-radius:16px}
+.sourceCard a{font:20px F}
+.sourceCard small{display:block;margin:8px 0;color:#626957}
+.sourceCard pre{white-space:pre-wrap}
+#handoff .panel p{color:#e4e6d9}
+#handoff .panel input{width:auto}
+#handoff .primary{display:block;margin:22px 0 0;background:#ffca91;color:#172e24}
+#jsonPlan{margin-top:16px}
+@media(max-width:950px){
+ #planner{display:flex;flex-direction:column;gap:16px}
+ #discussion{height:auto;position:static}
+ #dialogue{max-height:44dvh;flex:auto}
+ #fieldsPlan{grid-template-columns:1fr}
+ #pages button{padding:8px 11px}
+ #designer .bar{flex-wrap:wrap}
+ #addHome{font-size:14px}
+}
+#planner button{white-space:nowrap;overflow-wrap:normal}
+#pages button{flex:auto}
+#lookup input{min-width:0}
+#thinking:not(:empty)::before{content:'✦';display:inline-block;margin-right:8px}
+@media(prefers-reduced-motion:no-preference){#discussion:has(#sendPlan:disabled) #thinking::before{animation:waiting 2.4s linear infinite}}
+.cliHint{margin:12px 0;padding:12px 14px;border-left:2px solid #6c907a;background:#eaf0e8;color:#284638;font-size:14px}
+#searchOpt{width:auto;accent-color:#245241}

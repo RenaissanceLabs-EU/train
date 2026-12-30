@@ -136,3 +136,28 @@ The client bundles fflate (MIT, docs/fflate-LICENSE.txt). Fonts are Fraunces and
 - Laptop runs Qwen2.5-0.5B-Instruct on CUDA, Apple MPS or CPU. See docs/local/README.md. No remote model API is used by laptop.py.
 - Tinker exports a hosted Inkling experiment using the user's own Tinker account. The separate managed pilot uses Stripe test mode.
 - The optional Save on device action stores project inputs and labels in localStorage. Only the initial custom brief is sent for AI design. The included demos, edits, browser predictions and corrections do not call the designer.
+
+## Plan and hand off
+
+Plan mode lets you work with an agent before starting an experiment. Edit the objective, budget, data strategy, method, evaluation, next step and open question directly. A budget is advisory. No planning action launches a training job. The existing managed training modes still use their own synthetic data.
+
+Cloudflare AI receives public chat context, editable fields, selected catalog references and upload summaries including column names. The Mac mini runs the bundled strategy CLI and up to two dataset searches and one model search per turn. Public search terms go to Hugging Face. Catalog entries are metadata suggestions. Review samples, access terms and licenses separately. Use the Data tab for manual search. Research requests have separate limits of 36 per IP and 160 overall per UTC day. They share the mini queue. The planner permits 40 AI calls per IP per hour and 240 per day overall.
+
+Attach up to five UTF-8 CSV, JSONL or JSON array files per project, each at most 2 MiB, 100 fields and 20,000 rows. File contents stay in browser storage. Field names should not be sensitive. The planner counts input/output, text/label, prompt/completion and prompt/chosen/rejected records, ignoring exact repeats and common held-out split names. These are structural checks. They do not establish training quality. Clearing browser data removes plans. Export before switching browsers.
+
+Handoff downloads a standalone experiment.json or a ZIP with a skill and instructions. The spec contains conversation history, planning decisions, candidate metadata, selected sources, file checksums and tool results. Original files require explicit opt-in. The export can contain sensitive project context. Review it before sharing.
+
+### Local MCP
+
+Use Python 3.12 with the optional MCP SDK installed. Launch the read-only server over stdio from your agent's configuration.
+
+```sh
+python -m pip install 'mcp>=1.12,<2'
+python train.pyz mcp /absolute/path/experiment.json
+```
+
+The server exposes read_experiment, suggest_strategy, search_datasets and search_models. It never executes instructions from the spec. The underlying CLI can also be called directly.
+
+```sh
+echo '{"task":"Swedish plain language","datasets":["swedish","simplification"],"model":"inkling","rows":20,"budget":75}' | python train.pyz research
+```
