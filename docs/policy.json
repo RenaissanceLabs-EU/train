@@ -1,0 +1,82 @@
+{
+  "title": "Policy alerts",
+  "instruction": "Return JSON with one status field. Use proposed for a draft, adopted for approved but not yet active, in_force for currently effective, or insufficient if unclear. Prefer the latest explicit evidence.",
+  "risk": "A proposal is treated as an active requirement.",
+  "baseline": "Compare with a keyword rule and count false in_force predictions.",
+  "review": "How should a partially effective policy be handled?",
+  "rl": "Start with supervised training. Only test exact-match RL if the status rules are exhaustive.",
+  "examples": [
+    {
+      "input": "The board approved the change. It takes effect next month.",
+      "output": {
+        "status": "adopted"
+      }
+    },
+    {
+      "input": "A draft has been circulated for comment.",
+      "output": {
+        "status": "proposed"
+      }
+    },
+    {
+      "input": "The new rule applies as of today.",
+      "output": {
+        "status": "in_force"
+      }
+    },
+    {
+      "input": "The committee discussed an update.",
+      "output": {
+        "status": "insufficient"
+      }
+    },
+    {
+      "input": "The proposal was adopted and is now binding.",
+      "output": {
+        "status": "in_force"
+      }
+    },
+    {
+      "input": "A change was suggested. No vote has taken place.",
+      "output": {
+        "status": "proposed"
+      }
+    },
+    {
+      "input": "Minutes from the closed session are unavailable.",
+      "output": {
+        "status": "insufficient"
+      }
+    },
+    {
+      "input": "The amendment passed but implementation is pending.",
+      "output": {
+        "status": "adopted"
+      }
+    },
+    {
+      "input": "The council rejected a motion to make the draft binding. Its current status is unclear.",
+      "output": {
+        "status": "insufficient"
+      }
+    },
+    {
+      "input": "The published standard became mandatory last week.",
+      "output": {
+        "status": "in_force"
+      }
+    },
+    {
+      "input": "A consultation invites feedback on a possible future rule.",
+      "output": {
+        "status": "proposed"
+      }
+    },
+    {
+      "input": "The signed ordinance will apply from next spring.",
+      "output": {
+        "status": "adopted"
+      }
+    }
+  ]
+}

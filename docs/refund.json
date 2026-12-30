@@ -1,0 +1,94 @@
+{
+  "title": "Refund requests",
+  "instruction": "Return JSON with status (delivered, delayed, in_transit, unknown) and review (yes or no). Prefer the latest explicit status. Use yes for a refund request or a disputed charge. A refund policy question alone is not a request.",
+  "risk": "A billing dispute goes unnoticed.",
+  "baseline": "Compare against a keyword rule for refund and charge disputes. Count missed requests separately.",
+  "review": "Should a late delivery without a refund request trigger a review?",
+  "rl": "Only reward exact matches after reviewing mixed requests. Track missed disputes separately.",
+  "examples": [
+    {
+      "input": "It arrived this morning, but I was charged twice.",
+      "output": {
+        "status": "delivered",
+        "review": "yes"
+      }
+    },
+    {
+      "input": "My parcel is on the way. What is your refund policy?",
+      "output": {
+        "status": "in_transit",
+        "review": "no"
+      }
+    },
+    {
+      "input": "My order is late again. Please refund it.",
+      "output": {
+        "status": "delayed",
+        "review": "yes"
+      }
+    },
+    {
+      "input": "Where is my receipt?",
+      "output": {
+        "status": "unknown",
+        "review": "no"
+      }
+    },
+    {
+      "input": "It was delayed but just arrived. Thanks!",
+      "output": {
+        "status": "delivered",
+        "review": "no"
+      }
+    },
+    {
+      "input": "Please send my money back.",
+      "output": {
+        "status": "unknown",
+        "review": "yes"
+      }
+    },
+    {
+      "input": "Tracking says delayed. Can you tell me the new date?",
+      "output": {
+        "status": "delayed",
+        "review": "no"
+      }
+    },
+    {
+      "input": "It shipped yesterday. I want a refund.",
+      "output": {
+        "status": "in_transit",
+        "review": "yes"
+      }
+    },
+    {
+      "input": "My card shows an extra charge. Can someone look into it?",
+      "output": {
+        "status": "unknown",
+        "review": "yes"
+      }
+    },
+    {
+      "input": "I got the package. Are returns ever refundable?",
+      "output": {
+        "status": "delivered",
+        "review": "no"
+      }
+    },
+    {
+      "input": "The courier missed the promised date. I want my money back.",
+      "output": {
+        "status": "delayed",
+        "review": "yes"
+      }
+    },
+    {
+      "input": "The box is still in transit. Please update the delivery address.",
+      "output": {
+        "status": "in_transit",
+        "review": "no"
+      }
+    }
+  ]
+}
