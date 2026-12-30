@@ -2,10 +2,21 @@
 <title>Train CLI · Renaissance Labs</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pilot.css">
 <header><a href="./">← Train</a><nav><a class="pilotlink" href="https://github.com/RenaissanceLabs-EU/train">Source on GitHub ↗</a></nav></header>
 <main id="gate"><small>OPEN SOURCE · MIT</small><h1>Train <em>CLI</em></h1>
-<p>The same Python tool that runs our managed experiments. Start with a free offline check.</p>
+<p>Find data, choose a training method and run the same experiments as our hosted agent.</p>
 <p><a class="primary" href="train.pyz" download>Download train.pyz ↓</a></p>
+<h3>Search Hugging Face</h3>
+<pre style="text-align:left">python3 train.pyz datasets live fineweb --limit 5
+python3 train.pyz models live qwen --limit 5</pre>
+<h3>Try an offline experiment</h3>
 <pre style="text-align:left">python3 train.pyz demo tickets
-python3 train.pyz check tickets</pre>
+python3 train.pyz check tickets
+python3 train.pyz filter tickets/train.jsonl --holdout tickets/validation.jsonl --out clean
+python3 train.pyz plan "Route tickets" --data clean/accepted.jsonl --gpu-hours 0</pre>
+<h3>Create synthetic examples</h3>
+<pre style="text-align:left">python3 train.pyz synth contrast --count 10
+python3 train.pyz synth preference --seed 7 --count 20</pre>
+<a href="https://skills.renaissancelabs.eu/">Explore Renaissance Skills ↗</a>
+<h3>Train with Tinker</h3>
 <p>Or send a public task to the Renaissance agent.</p>
 <pre style="text-align:left">python3 train.pyz design "Route orders to returns or delivery" store</pre>
 <p>For Inkling, use Python 3.12 and set TINKER_API_KEY privately. Commands with --approve use your Tinker balance.</p>

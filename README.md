@@ -35,6 +35,56 @@ The CLI compares exact JSON matches on four synthetic validation rows before and
 
 Run `node test-browser.mjs`, `npm ci && node test-pilot.mjs` (Node 20+) and `python test_cli.py` after installing the SDK. The latter uses real rendering and a simulated service. Rebuild train.pyz after editing the CLI or trainer.
 
+### Data and experiment tools
+
+The zipapp includes reviewed copies of [Renaissance Skills](https://github.com/RenaissanceLabs-EU/skills/tree/5a85629). No separate installation is required. Run the following from the directory containing train.pyz.
+
+```sh
+python3 train.pyz datasets live fineweb --limit 3
+python3 train.pyz models live qwen --limit 3
+python3 train.pyz skills -q "synthetic training data"
+```
+
+Live search sends the query to Hugging Face and returns JSONL metadata. For local search across snapshots of the public catalog, run the two optional downloads below. These need several GB of disk. They include SQLite metadata and vectors, excluding dataset contents and model weights. Use the stats commands to check coverage and snapshot dates. Review access, provenance and licenses separately before use.
+
+```sh
+python3 train.pyz datasets pull
+python3 train.pyz models pull
+python3 train.pyz datasets search swedish --lang sv --limit 10 --out json
+python3 train.pyz models search qwen --task text-generation --limit 10 --out json
+python3 train.pyz models stats
+```
+
+Use HFMETA_DB and HFMODELS_DB for existing indexes or pass --db PATH before search. For semantic search install numpy and model2vec, then append --semantic. This may download the embedding model. Run either command with --help for additional metadata filters.
+
+### Filter and audit
+
+```sh
+python3 train.pyz demo tickets
+python3 train.pyz quality eval tickets/train.jsonl --type sft --eval-path tickets/validation.jsonl --out audit.json
+python3 train.pyz filter tickets/train.jsonl --holdout tickets/validation.jsonl --out reviewed
+python3 train.pyz plan "Route support tickets" --data reviewed/accepted.jsonl --gpu-hours 0
+```
+
+Filter writes a new directory and never edits the input. It checks Train JSONL input/output records, preference prompt/chosen/rejected triples with --kind preference, or text rows with --kind text. It screens schema, length, sensitive data patterns, conflicting answers, normalized duplicates and held-out examples or meta.group overlap. For longer prompts it also checks approximate duplication using MinHash. Similarity and privacy checks are heuristics. Inspect receipt.json and review the originals before using accepted.jsonl. In-memory screening is intended for bounded batches. The managed runner stops before Tinker if generated rows are flagged.
+
+To add reviewed **new** examples to a project, pass --extra path/to/accepted.jsonl to check, prepare, train or rl. Do not pass your original training split twice. For language-specific checks see multilingual eval --help.
+
+### Synthetic data and planning
+
+```sh
+python3 train.pyz synth preference --seed 7 --count 30 > pairs.jsonl
+python3 train.pyz filter pairs.jsonl --kind preference --out pair-review
+python3 train.pyz plan "Improve answer preferences" --data pair-review/accepted.jsonl
+python3 train.pyz plan "Extract order fields" --rows 500 --gpu-hours 2 --tokens 400000 --tps 120 --gpus 1 --verifier
+```
+
+The seeded order fixtures also support extraction, contrast and arithmetic. Use design for custom public tasks, personas for simulated users and open-data for grounded tables. Keep related rows in one split. Use a separate representative test set.
+
+The offline planner uses rules, reviewed row or pair counts, a verifier flag and measured reward variation. Set --private to flag local handling. Memory flags are --vram (GiB per GPU) and --params (billions of parameters). Use --budget and --price per GPU-hour in the same currency. For an estimate supply total workload tokens and measured aggregate tokens per second. These estimates are not provider quotes. Recommendations such as DPO or retrieval may require other software. Planning never starts a job.
+
+To refresh vendored tools from a reviewed checkout, run `python3 sync_skills.py ../skills`, then `python3 build_cli.py` and `python3 test_tools.py`.
+
 ## Free web preview
 
 - docs/ contains the static client, plus a pinned [Tinker kit](docs/kit/README.md). Serve over HTTP. The hosted agent accepts only approved browser origins. Booking changes has a local worked example.

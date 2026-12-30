@@ -35,6 +35,11 @@ def process(task, root, progress):
         return dict(answer=answer)
     plan=task['plan']
     invoke(['init','-','project'],json.dumps(plan))
+    progress('Screening examples and checking split overlap')
+    report=json.loads(invoke(['filter','project/train.jsonl','--holdout','project/validation.jsonl','--out','screen']))
+    validation=json.loads(invoke(['filter','project/validation.jsonl','--out','dev-screen']))
+    if report['rejected'] or validation['rejected']:
+        raise ValueError('Review flagged examples before training')
     action='rl' if task['rl'] else 'train'
     with subprocess.Popen(cli+[action,'project','--approve'],cwd=root,env=env,stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL,text=True) as child:

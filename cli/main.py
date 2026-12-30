@@ -8,6 +8,7 @@ import urllib.request
 from zipfile import ZipFile
 import run
 import runner
+import tools_cli
 
 
 def project(plan, dest):
@@ -54,6 +55,10 @@ def predict(model, text):
 def main():
     parser = argparse.ArgumentParser(prog='train',description='Renaissance Train · open source Tinker experiments')
     subs = parser.add_subparsers(dest='command', required=True)
+    if len(sys.argv)>1 and sys.argv[1] in tools_cli.COMMANDS:
+        sys.exit(tools_cli.dispatch(sys.argv[1]))
+    for name, (_,help_text) in tools_cli.COMMANDS.items():
+        subs.add_parser(name,help=help_text)
     for name, desc in [('demo','Create an offline ticket routing project'),('design','Send a public brief to the Renaissance agent'),
                        ('init','Import an experiment JSON with 12 examples')]:
         sub = subs.add_parser(name,help=desc)
@@ -63,6 +68,8 @@ def main():
     for name in ('check','prepare','train','rl','baseline','generate','score'):
         sub = subs.add_parser(name,help={'train':'Supervised LoRA','rl':'LoRA followed by exact-match RL'}.get(name,name.capitalize()+' a project'))
         sub.add_argument('project',type=Path)
+        if name in ('train','rl','prepare','check'):
+            sub.add_argument('--extra',type=Path,help='Reviewed additional Train JSONL examples')
         if name=='score':
             sub.add_argument('--predictions',type=Path,required=True)
         if name in ('train','rl','generate','baseline'):
@@ -107,6 +114,8 @@ def main():
         print(args.dest)
         return
     cmd=[action]
+    if getattr(args,'extra',None):
+        cmd+=['--extra',str(args.extra.resolve())]
     if getattr(args,'approve',False):
         cmd.append('--approve')
     if action=='score':

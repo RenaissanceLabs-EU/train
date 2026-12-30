@@ -8,6 +8,10 @@ files = {
     'run.py': 'docs/kit/run.py', 'requirements.txt': 'docs/kit/requirements.txt',
     'tickets.json': 'docs/tickets.json', 'LICENSE': 'LICENSE'
 }
+files.update({'tools_cli.py':'cli/tools_cli.py','filter_data.py':'cli/filter_data.py'})
+for path in sorted((root/'cli/skills').iterdir()):
+    if path.suffix in ('.py','.json') or path.name=='LICENSE':
+        files['SKILLS-LICENSE' if path.name=='LICENSE' else path.name]=path
 with ZipFile(root/'docs/train.pyz', 'w') as archive:
     for name, source in files.items():
         archive.writestr(ZipInfo(name), (root/source).read_bytes(), compress_type=ZIP_DEFLATED)
