@@ -55,6 +55,11 @@ def predict(model, text):
 def main():
     parser = argparse.ArgumentParser(prog='train',description='Renaissance Train · open source Tinker experiments')
     subs = parser.add_subparsers(dest='command', required=True)
+    subs.add_parser('auto',help='Run a time-bounded local Inkling classification experiment')
+    subs.add_parser('classify',help='Run the selected local model')
+    if len(sys.argv)>1 and sys.argv[1] in ('auto','classify'):
+        import autopilot
+        return autopilot.main() if sys.argv[1]=='auto' else autopilot.infer()
     if len(sys.argv)>1 and sys.argv[1] in tools_cli.COMMANDS:
         sys.exit(tools_cli.dispatch(sys.argv[1]))
     for name, (_,help_text) in tools_cli.COMMANDS.items():

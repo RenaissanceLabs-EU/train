@@ -4,6 +4,13 @@
 <main id="gate"><small>OPEN SOURCE · MIT</small><h1>Train <em>CLI</em></h1>
 <p>Find data, choose a training method and run the same experiments as our hosted agent.</p>
 <p><a class="primary" href="train.pyz" download>Download train.pyz ↓</a></p>
+<h3>Hand off a task on Apple silicon</h3>
+<p>With Inkling 2 Mini installed, set a time limit and let the agent compare classifiers. Open the run report and try the winner.</p>
+<pre style="text-align:left">PY="$HOME/inkling2-mlx/.venv/bin/python"
+"$PY" train.pyz auto "Sort bookstore messages into shipping or returns" --minutes 5 --out shop
+open shop/report.html
+"$PY" train.pyz classify shop "Where is my package?"</pre>
+<a href="https://github.com/RenaissanceLabs-EU/train#run-a-local-agent-on-apple-silicon">Setup, public data and limitations ↗</a>
 <h3>Search Hugging Face</h3>
 <pre style="text-align:left">python3 train.pyz datasets live fineweb --limit 5
 python3 train.pyz models live qwen --limit 5</pre>

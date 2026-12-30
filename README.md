@@ -35,6 +35,25 @@ The CLI compares exact JSON matches on four synthetic validation rows before and
 
 Run `node test-browser.mjs`, `npm ci && node test-pilot.mjs` (Node 20+) and `python test_cli.py` after installing the SDK. The latter uses real rendering and a simulated service. Rebuild train.pyz after editing the CLI or trainer.
 
+## Run a local agent on Apple silicon
+
+`auto` is an experimental, single-label text classifier agent. Give it a task and wall-clock budget. It runs locally with MLX, with no Tinker or Stripe account. It expects Python 3.12 from a trusted [Inkling 2 Mini MLX checkout](https://github.com/Quorafind/inkling2-mlx) with its dependencies and local Mini checkpoint in models/inkling-2-mini-base. The tested runtime revision was 495e4a92576fd9740e77d6b3eefb5e60092e086d on a 32 GB M6 Mac mini. Install pyarrow in that environment for public datasets. Use --runtime PATH for a checkout outside ~/inkling2-mlx.
+
+```sh
+PY="$HOME/inkling2-mlx/.venv/bin/python"
+"$PY" train.pyz auto "Route banking support tickets to one of four intents: card arrival, card delivery estimate, card not working or declined card payment." --minutes 8 --public-data --per-label 12 --out banking
+open banking/report.html
+"$PY" train.pyz classify banking "The store declined my payment today."
+```
+
+- **Discovery.** The agent ranks installed Mini checkpoints by task language and loads one. With --public-data it uses Inkling to propose a Hugging Face search term, sends that term to the public Hub, checks licenses and schema, and selects compatible labels. It accepts a limited set of public text/label datasets with class names and a single small Parquet file per split. It records source revision and hashes. No dataset scripts or new model weights are executed or downloaded by the search. Check source terms before reuse.
+- **Other sources.** Use --data DIR for local train.jsonl and test.jsonl, with one record per line like `{"input":"Example","output":{"label":"returns"}}`. Keep source groups disjoint. With neither option, or when discovery cannot find suitable data, the agent drafts synthetic messages locally and checks label agreement. Those examples share a generator and reviewer, which biases evaluation. Treat synthetic scores only as smoke tests.
+- **Controls.** The agent screens examples, checks split overlap, runs quality and strategy tools and limits sample size based on time. --per-label is a training cap, not a guarantee. A supervisor stops the run at the time limit. If little time remains the agent can skip adapters. Inspect report.json for partial progress. Each run requires a fresh output directory.
+- **Selection.** The candidates are multinomial naive Bayes, frozen Inkling constrained to single-letter answers, and two learned low-rank residuals on the selected output logits. Frozen hidden states are computed once. MLX optimizes the two adapter matrices with cross-entropy. Validation accuracy ranks candidates with log loss as the tiebreaker. Only the winner receives a final test score. Use real examples from your own distribution before deployment.
+- **Delivery.** report.html is an offline run card. model.json points to the selected adapter or contains the CPU classifier. Inkling inference requires the same installed base and this CLI. Saved adapters are specific to this classifier and label order. Keep the output directory private since it includes source text. The local agent does not run RL, retrain transformer blocks or expose the Mac to web requests.
+
+Run `python test_auto.py` with pyarrow installed for offline regression tests.
+
 ### Data and experiment tools
 
 The zipapp includes reviewed copies of [Renaissance Skills](https://github.com/RenaissanceLabs-EU/skills/tree/5a85629). No separate installation is required. Run the following from the directory containing train.pyz.
