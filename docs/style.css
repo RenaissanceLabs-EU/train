@@ -16,3 +16,26 @@ h2{font-size:clamp(36px,5vw,58px);margin:22px 0 8px;overflow-wrap:anywhere}dialo
 @media(max-width:980px){#space{margin:0}#side{display:none}#side.open{display:flex;box-shadow:15px 0 70px #25201844}#menu,header .brand,header .slash{display:flex}h1{font-size:clamp(47px,9vw,74px)}#home{padding-top:9svh}}
 @media(max-width:600px){#home p{font-size:16px}header{font-size:16px}#result h2{font-size:36px}#fitstatus{display:block;margin:7px 0}#comparison{font-size:11px}#inference .bar{gap:6px}#inference .primary{padding:11px}#side{max-width:85vw}}
 #guess:not(:empty){display:flex;flex-wrap:wrap;gap:12px;padding:12px 0}#guess label{flex:1;min-width:120px;font:13px M;overflow-wrap:anywhere}#guess input{padding:9px;margin-top:5px}#teach{font-weight:bold;font-size:14px;color:#99502a;margin-right:12px}#fields{font:14px M;margin:7px 0}#lesson{display:inline-block}#guide{display:none}@media(max-width:980px){#guide{display:block}}
+#space:has(#result:not([hidden])) header{height:56px;padding:0 2.5%}
+#result{width:100%;max-width:1600px;margin:0 auto;display:grid;grid-template-columns:minmax(290px,32%) 1fr;gap:2%;padding:0 1.5% 22px 2.5%;font-size:14px}
+#agent,#webtrain{min-width:0;overflow-wrap:anywhere}
+#agent{padding-top:10px}#bubble,#request{margin:28px 0 32px auto;width:fit-content;max-width:95%;padding:14px 18px;background:white;border:1px solid #dfded5;border-radius:20px 20px 4px 20px;font-size:16px;overflow-wrap:anywhere}
+.who{font:20px F;color:#974020}#result #activity p{margin:14px 0;color:#363f36;font-size:15px}
+#source{display:block;margin:20px 0}#fitstatus{display:block;margin:8px 0}
+#agent details{padding:13px 0}#agent summary{font-weight:500}#agent #rows article{grid-template-columns:1fr}#agent #preview{padding:12px;margin:10px 0}
+#webtrain .top{margin-bottom:14px}.previewlabel{color:#30503b;font-weight:bold}
+#exportmodel{color:white;padding:10px 14px;border-radius:24px}
+.panel{padding:clamp(22px,3vw,54px);border-radius:24px;color:#fffbef;background:radial-gradient(ellipse at 115% 110%,#854331,transparent 58%),radial-gradient(ellipse at 0 -18%,#486755,transparent 55%),#132822;box-shadow:0 10px 25px #20200a10}
+.panel small{font:11px M;color:#c4cfc5;letter-spacing:.07em}
+#title{margin:12px 0 24px;font-size:clamp(35px,3.8vw,64px)}
+#inference{color:#24271f;border-radius:16px;margin:0 0 32px}
+#inference>label{font-weight:bold}#query{margin:10px 0 0}#inference .primary{margin-top:10px;white-space:nowrap}
+.charthead,#legend{display:flex;justify-content:space-between;align-items:center}
+.charthead>div+div{text-align:right}
+#score,#loss{font:clamp(25px,2.4vw,36px) F;color:#fff4db}
+#plot svg{width:100%;display:block;overflow:visible}
+#legend{gap:16px;font-size:12px;color:#ffc07c}#legend span:nth-child(2){color:#9fe2cf}#legend span:last-child{margin-left:auto;color:#eee6db}
+#pending{width:min(90%,660px);margin:7vh auto}#working{font:27px F;color:#23483b}#working:before{content:'✦ ';color:var(--orange)}
+@media(prefers-reduced-motion:no-preference){#working:before{animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.25}}}
+@media(min-width:981px){#webtrain{position:sticky;top:10px;align-self:start}}
+@media(max-width:850px){#result{display:flex;flex-direction:column-reverse;padding:0 4%}#webtrain{margin-bottom:14px}#legend{gap:8px;font-size:11px}.panel{padding:19px 15px}.panel small{font-size:10px}#inference{padding:12px;margin-bottom:22px}#exportmodel{font-size:13px}#query{padding:10px}#metrics{margin-top:0}}

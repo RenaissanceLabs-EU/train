@@ -16,3 +16,10 @@ for (const name of ['sample','policy','refund','tickets']){
  }
 }
 console.log('Classifier, variable training sizes and validation isolation passed.')
+const {examples}=JSON.parse(await readFile('docs/tickets.json'))
+const result=await train(examples)
+assert.equal(result.curve.length,21)
+assert.equal(result.curve.at(-1).step,80)
+assert.equal(result.trials.length,2)
+assert(Math.abs(result.curve[0].validation-Math.log(2))<1e-6)
+assert(result.curve.at(-1).training<result.curve[0].training)
