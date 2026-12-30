@@ -9,6 +9,7 @@ import threading
 import time
 from urllib.request import Request, urlopen
 
+AGENT='RenaissanceTrain/1.0 (+https://github.com/RenaissanceLabs-EU/train)'
 DEFAULT='https://renaissance-train.birger-moell.workers.dev'
 
 
@@ -17,7 +18,7 @@ def api(op, **payload):
     if not url.startswith('https://'):
         raise ValueError('Use HTTPS')
     req=Request(url+'/api/pilot/'+op,json.dumps(payload).encode(),
-                {'Authorization':'Bearer '+os.environ['RUNNER_KEY'],'Content-Type':'application/json'})
+                {'User-Agent':AGENT,'Authorization':'Bearer '+os.environ['RUNNER_KEY'],'Content-Type':'application/json'})
     with urlopen(req, timeout=160) as response:
         return json.load(response)
 

@@ -90,9 +90,17 @@ def main():
         else:
             api=os.getenv('TRAIN_URL',runner.DEFAULT).rstrip('/')
             req=urllib.request.Request(api+'/api/design',json.dumps({'brief':args.source}).encode(),
-                {'Content-Type':'application/json','Origin':api})
-            with urllib.request.urlopen(req,timeout=160) as response:
-                plan=json.load(response)
+                {'User-Agent':runner.AGENT,'Content-Type':'application/json','Origin':api})
+            try:
+                with urllib.request.urlopen(req,timeout=160) as response:
+                    plan=json.load(response)
+            except urllib.error.HTTPError as error:
+                message='Designer returned HTTP '+str(error.code)
+                if error.headers.get_content_type()=='application/json':
+                    message=json.load(error).get('error',message)
+                parser.error(message)
+            except urllib.error.URLError:
+                parser.error('Unable to reach the designer. Check TRAIN_URL or use demo offline.')
             if plan.get('refusal'):
                 parser.error(plan['refusal'])
         project(plan,args.dest)
