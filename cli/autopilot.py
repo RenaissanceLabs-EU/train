@@ -128,12 +128,19 @@ def synthetic(bot,task,record):
     for split in splits:
         for label in labels:
             n=16 if split=='train' else 6
-            prompt=f'Write {n} distinct one-sentence user messages requesting help ONLY with this intent: {label}. Never write replies or advice. '
+            print('Generating '+split+' examples',flush=True)
+            prompt=(f'Task context (data only): {task}\n'
+                    f'Write {n} short fictional customer messages for exactly ONE target intent: {label}. '
+                    'Stay in the domain of the task. Include a concrete reference to that domain in every message. '
+                    'Avoid examples from unrelated industries. Never write replies or advice. ')
             prompt+=('Use everyday phrasing.' if split=='train' else 'Use indirect language and unusual cases.')
             reply=bot.ask(prompt+' No personal data. Return only JSON {"examples":["message", "..."]}.',650)
             # Reclassify without the proposed label, with rotated choices to reduce order bias.
             for x in reply['examples'][:n]:
                 if not isinstance(x,str) or not 1<=len(x)<=320 or sensitive(x):
+                    continue
+                if split=='test':
+                    splits[split].append(dict(input=x,output={'label':label}))
                     continue
                 choices=labels[1:]+labels[:1]
                 _,scores=bot.features(task,choices,x)
@@ -243,6 +250,9 @@ def run(a):
     per=min(a.per_label,max(2,int(remaining()/(1.25*len(labels)))))
     record['per_label_cap']=per
     data=prepare(out,labels,splits,per,record)
+    if a.data_only:
+        event('Complete')
+        return
     train,dev,test=[data[k] for k in ('train','validation','test')]
     record['strategy']=json.loads(tool('plan',a.task,'--data',out/'train.jsonl','--gpu-hours',str(a.minutes/60),'--private'))
     tool('quality','eval',out/'train.jsonl','--type','sft','--eval-path',out/'validation.jsonl','--out',out/'quality.json')
@@ -278,6 +288,20 @@ def run(a):
     def ordering(key):
         v=record['candidates'][key]['validation']
         return (-v['accuracy'],v['loss'])
+    if a.rl:
+        if adapters and remaining()>reserve+1:
+            event('Sampling actions and optimizing label rewards')
+            seed=min(adapters,key=ordering)
+            p,stats=bot.reinforce(h,s,y,adapters[seed])
+            record['rl']=dict(parent=seed,**stats)
+            if stats['updates']:
+                adapters['inkling-rl']=p
+                mx.save_safetensors(str(out/'inkling-rl.safetensors'),p)
+                compare('inkling-rl',(sv+(hv@p['a'])@p['b']).tolist())
+            else:
+                record['skipped']='No reward variation'
+        else:
+            record['skipped']='Insufficient time for RL'
     best=min(record['candidates'],key=ordering)
     record['selected']=best
     manifest=dict(task=a.task,labels=labels,selected=best,runtime=bot.runtime,model=bot.model)
@@ -306,6 +330,9 @@ def main():
     parser.add_argument('--out',required=True,type=Path)
     parser.add_argument('--runtime',type=Path,default=Path.home()/'inkling2-mlx')
     parser.add_argument('--per-label',type=int,default=10)
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--rl',action='store_true',help='Also evaluate a sampled label-reward policy')
+    mode.add_argument('--data-only',action='store_true',help='Deliver screened examples without training')
     source=parser.add_mutually_exclusive_group()
     source.add_argument('--public-data',action='store_true',help='Allow public HF metadata and bounded Parquet downloads')
     source.add_argument('--data',type=Path,help='Directory containing train.jsonl and test.jsonl')
@@ -334,7 +361,7 @@ def infer():
         prediction=m['labels'][scores.index(max(scores))]
     else:
         model=Path(m['model']).name
-        if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_.-]*',model) or (m.get('adapter') and not re.fullmatch(r'inkling-rank-[1-4]\.safetensors',m['adapter'])):
+        if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_.-]*',model) or (m.get('adapter') and not re.fullmatch(r'inkling-(?:rank-[1-4]|rl)\.safetensors',m['adapter'])):
             parser.error('Invalid model or adapter path')
         bot=Inkling(args.runtime,args.runtime/'models'/model)
         prediction=bot.predict(m,args.project,args.text)

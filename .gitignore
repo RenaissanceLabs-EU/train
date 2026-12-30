@@ -5,3 +5,6 @@ __pycache__/
 .env*
 .dev.vars*
 experiment/
+compute/key
+compute/jobs/
+compute/*.log

@@ -73,6 +73,38 @@ class Inkling:
         curve.append(loss(params).item())
         return params,curve
 
+    def reinforce(self,h,scores,y,initial,steps=12):
+        """One-step contextual bandit. Sample eight actions per prompt on-policy."""
+        import mlx.optimizers as optim
+        mx=self.mx
+        mx.random.seed(123)
+        params=dict(initial)
+        opt=optim.AdamW(learning_rate=.0005,weight_decay=.01)
+        rewards=[]
+        updates=0
+        def logits(p):
+            return (scores+(h@p['a'])@p['b'])/4.0
+        def objective(p,actions,advantage):
+            z=logits(p)
+            logp=z-mx.logsumexp(z,axis=-1,keepdims=True)
+            return -mx.mean(mx.take_along_axis(logp,actions,axis=1)*advantage)
+        grad=mx.value_and_grad(objective)
+        for _ in range(steps):
+            z=logits(params)
+            actions=mx.random.categorical(mx.broadcast_to(z[:,None,:],(len(y),8,z.shape[-1])))
+            reward=(actions==y[:,None]).astype(mx.float32)
+            advantage=reward-reward.mean(axis=1,keepdims=True)
+            rewards.append(reward.mean().item())
+            if not mx.any(advantage!=0).item():
+                continue
+            loss,g=grad(params,actions,advantage)
+            params=opt.apply_gradients(g,params)
+            mx.eval(params,opt.state,loss)
+            if not math.isfinite(loss.item()):
+                raise ValueError('Non-finite reward update')
+            updates+=1
+        return params,dict(rewards=rewards,updates=updates,samples=len(y)*8*steps)
+
     def predict(self,manifest,folder,text):
         mx=self.mx
         h,s=self.features(manifest['task'],manifest['labels'],text)

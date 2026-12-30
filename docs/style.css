@@ -41,3 +41,30 @@ h2{font-size:clamp(36px,5vw,58px);margin:22px 0 8px;overflow-wrap:anywhere}dialo
 @media(max-width:850px){#result{display:flex;flex-direction:column-reverse;padding:0 4%}#webtrain{margin-bottom:14px}#legend{gap:8px;font-size:11px}.panel{padding:19px 15px}.panel small{font-size:10px}#inference{padding:12px;margin-bottom:22px}#exportmodel{font-size:13px}#query{padding:10px}#metrics{margin-top:0}}
 nav .pilotlink{display:inline-block;color:#923917}
 @media(max-width:600px){header #help{display:none}nav{gap:8px}}
+#jobKind{font:14px Arial;color:#284f3e;border:1px solid #d6d4c9;border-radius:20px;padding:10px;background:#faf8f1;min-width:0}
+#meter:empty,#miniRecent:empty{display:none}
+#miniRecent{display:grid;gap:12px;padding:5px;max-height:25vh;overflow:auto}
+#miniRecent small{margin:0}
+#runMini{max-width:780px;width:92%;margin:5vh auto 90px;overflow-wrap:anywhere}
+#kindMini,#runMini small{font:12px M}
+#runMini h3{margin:6px 0 0;font-size:clamp(21px,3vw,34px)}
+#runMini #subtitle{font-size:17px}
+#queryMini{color:#24372f;margin:26px auto}
+#queryMini .bar{margin:12px 0}
+#queryMini button{white-space:nowrap}
+#queryMini small{color:#676e69}
+#answerMini{font-size:18px;color:#963619}
+#bars>div{display:grid;grid-template-columns:30% 1fr 16%;gap:12px;align-items:center;margin:14px 0;font-size:14px}
+#bars>div span:last-child{text-align:right}
+#bars meter{height:20px;width:100%;accent-color:#ffc07c}
+#bars meter::-webkit-meter-optimum-value{background:#ffbb74}
+#deliver{margin:26px auto;flex-wrap:wrap}
+#samples div{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+#samples p{margin:5px 0}
+@media(max-width:600px){#jobKind{font-size:13px;padding:8px}#designer .bar{gap:4px}#meter{display:none}#queryMini .bar{gap:6px}#bars>div{font-size:12px;gap:5px}#runMini small{font-size:10px}}
+#waiting:not([hidden]){display:flex;align-items:center;gap:12px}
+#waiting:not([hidden])::before{content:'';flex:none;width:15px;height:15px;border:2px solid #dcd7ca;border-top-color:#b2471b;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){#waiting:not([hidden])::before{animation:waiting .9s linear infinite}@keyframes waiting{to{transform:rotate(360deg)}}}
+#learning{margin-top:16px;border-color:#fff3}
+#traces{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:12px}
+#traces svg{display:block;width:100%;margin-top:9px;background:linear-gradient(transparent 49%,#ffffff22 50%,transparent 51%);border-bottom:1px solid #fff4}

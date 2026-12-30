@@ -46,12 +46,15 @@ class AutoTests(unittest.TestCase):
             model='fake'
             mx=type('MX',(),{'argmax':lambda x:type('Index',(),{'item':lambda:0})})
             def ask(self,*args):
+                assert 'some routing task' in args[0]
                 return {'labels':['a','b'],'examples':['one','two']}
             def features(self,*args):
                 return None,None
         record={}
         labels,splits=agent.synthetic(Fake(),'some routing task',record)
-        self.assertEqual(record['synthetic_disagreements'],4)
+        self.assertEqual(record['synthetic_disagreements'],2)
+        # Excluding difficult test examples would bias reported accuracy.
+        self.assertEqual([x['output']['label'] for x in splits['test']],['a','a','b','b'])
         self.assertTrue(all(x['output']['label']=='b' for x in splits['train']))
 
     def test_no_model_commands(self):

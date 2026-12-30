@@ -39,7 +39,9 @@ reduced.onchange=()=>{draw();if(!reduced.matches)requestAnimationFrame(animate)}
 $('#guide').onclick=()=>$('#info').showModal();$('#close').onclick=()=>$('#info').close()
 let design,requestBrief,editRows=[]
 const brief=$('#brief'),status=$('#status'),submit=$('#design')
-brief.oninput=()=>$('#meter').textContent=brief.value.length>1500?brief.value.length+' / 1,800':'Free preview'
+import {setupMini,startMini} from './mini-client.js'
+const jobKind=$('#jobKind')
+setupMini(brief,submit,jobKind)
 const tasks=['Classify booking requests as move, keep, cancel or clarify. Return the confirmed weekday or unknown. Questions about availability must never move a booking.','Extract shipment status and whether a refund needs human review from short customer support messages.','Read a policy notice and decide if the change is proposed, adopted or in force. Flag cases with insufficient evidence.','Route support tickets to billing or account access based on the immediate blocker.']
 let current=0,dirty=false
 function select(i){
@@ -89,6 +91,12 @@ function show(plan,task,demo=false){
 $('#designer').onsubmit=async e=>{
  e.preventDefault();const task=brief.value.trim()
  if(task.length<15){status.textContent='Add a little more detail about the expected output.';return}
+ if(jobKind.value!=='quick'){
+  submit.disabled=jobKind.disabled=brief.disabled=true
+  try{await startMini(jobKind.value,task)}
+  catch(error){status.textContent=error.message;submit.disabled=jobKind.disabled=brief.disabled=false}
+  return
+ }
  submit.disabled=true;brief.disabled=true;submit.textContent='Building…'
  document.querySelectorAll('[data-use]').forEach(b=>b.disabled=true)
  $('#home').hidden=true;$('#pending').hidden=false;$('#request').textContent=task

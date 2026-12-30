@@ -5,19 +5,19 @@
 <link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="style.css">
 <body><aside id="side"><a class="brand" href="https://renaissancelabs.eu/"><img src="assets/favicon.png" alt="">Renaissance Labs</a>
 <button id="new">＋ &nbsp; New experiment</button>
-<small>My experiments</small><div id="recent"></div>
+<div id="miniRecent"></div><small>My experiments</small><div id="recent"></div>
 <div class="below"><button id="guide">How it works</button><a href="cli.html">Open source CLI ↗</a><a href="https://github.com/RenaissanceLabs-EU/train">GitHub ↗</a></div></aside>
 <div id="space"><header><button id="menu" aria-label="Toggle sidebar" aria-expanded="false">☰</button><a class="brand" href="https://renaissancelabs.eu/"><img src="assets/favicon.png" alt="">Renaissance Labs</a><span class="slash">/</span>Train
-<nav><a class="pilotlink" href="pilot.html">Train an LLM ↗</a><button id="help">How it works</button></nav></header>
+<nav><a class="pilotlink" href="pilot.html">Tinker pilot ↗</a><button id="help">How it works</button></nav></header>
 <main>
 <section id="home"><canvas aria-hidden="true"></canvas>
 <h1>Intelligence for <em>any task.</em></h1>
-<p>Describe what to sort. Get a classifier you can try and download.</p>
-<form id="designer"><textarea aria-label="What should your model learn?" id="brief" minlength="15" maxlength="1800" required placeholder="Teach my model to route support tickets by urgency…"></textarea>
-<div class="bar"><span id="meter">Free preview</span><button class="primary" id="design">Train model <b>↑</b></button></div></form>
+<p>Describe a decision. Your agent creates examples, trains a model and tests it.</p>
+<form id="designer"><textarea aria-label="What should your model learn?" id="brief" minlength="15" maxlength="1800" required placeholder="Sort bookstore messages into shipping or returns…"></textarea>
+<div class="bar"><select aria-label="Job type" id="jobKind"><option value="train">Train a classifier</option><option value="rl">Train + RL</option><option value="data">Generate dataset</option><option value="quick">Quick preview</option></select><span id="meter"></span><button class="primary" id="design">Train model <b>↑</b></button></div></form>
 <div id="status" role="status"></div>
 <div id="examples"><span>Try a demo</span><button data-use="3">Tickets</button><button data-use="0">Bookings</button><button data-use="1">Refunds</button><button data-use="2">Policies</button></div>
-<div id="notice">Public or fictional data only · Processed by Cloudflare AI</div>
+<div id="notice">Public or fictional text only · Runs stay available for 24 hours</div>
 </section>
 <section id="pending" hidden><div id="request"></div><p role="status" id="working"></p><button id="cancel">← Return to task</button></section>
 <section id="result" hidden>
@@ -76,5 +76,5 @@ python run.py train --approve</pre>
 
 </main></div>
 <dialog id="specs"><form method="dialog"><button class="dismiss">Close ×</button></form><h2>Can I train locally?</h2><p>Browser training works on CPU or WebGPU. For a language model, check your laptop below.</p><label>Memory (GB) <input type="number" id="ram" min="1" placeholder="16"></label><label>Free disk space (GB) <input type="number" id="disk" min="1" placeholder="12"></label><p id="advice" role="status">Enter your system settings for a rough estimate. The pack checks the actual device.</p></dialog>
-<dialog id="info"><button id="close" aria-label="Close">×</button><h2>How it works</h2><p>Describe a decision with a few possible labels. GPT-OSS 120B creates twelve fictional examples. The server compares two classifiers on eight examples, then checks the winner on four more.</p><p>Predictions can only use labels seen during training. Test with independent examples before relying on the results. Demos, predictions and corrections run in your browser.</p><p>Advanced options include optional laptop and paid Tinker kits.</p><small>Cloudflare processes your brief. A daily IP hash limits usage. Only projects you save persist in this browser.</small></dialog>
+<dialog id="info"><button id="close" aria-label="Close">×</button><h2>How it works</h2><p>Describe two to five categories. Inkling creates fictional examples on a Mac mini. The agent compares a simple classifier, the original model and trained output adapters. Try the winner on new messages.</p><p>Train + RL adds an experiment that rewards correct label choices. Generate dataset gives you labeled JSONL without training. Quick preview uses a smaller Cloudflare experiment.</p><p>Use fictional or public text only. Synthetic scores are a first check. Test on independent data before relying on them.</p><small>Cloudflare and our Mac mini process your requests. Models and runs expire after 24 hours. This browser stores access keys for reopening them. Each IP gets four Mac jobs per UTC day.</small></dialog>
 <script type="module" src="app.js"></script></body></html>

@@ -4,6 +4,10 @@
 
 Turn a text classification task into a small, reproducible training experiment. The MIT-licensed CLI runs standalone and powers our private hosted Tinker runner. The browser never needs a Tinker key. The open source code excludes provider infrastructure and model weights.
 
+## Hosted Mac mini
+
+Describe two to five labels on the [Train website](https://renaissance-train.birger-moell.workers.dev/). Train a classifier, compare a label-reward policy or download synthetic examples. Reopen a run in the same browser and try the selected model for 24 hours. Use public or fictional text only. See [worker operations and limits](compute/README.md).
+
 ## CLI
 
 Use Python 3.12. Download train.pyz or build it from this repository with `python3 build_cli.py`. No dependencies or network are needed for the demo and checks.
@@ -50,7 +54,7 @@ open banking/report.html
 - **Other sources.** Use --data DIR for local train.jsonl and test.jsonl, with one record per line like `{"input":"Example","output":{"label":"returns"}}`. Keep source groups disjoint. With neither option, or when discovery cannot find suitable data, the agent drafts synthetic messages locally and checks label agreement. Those examples share a generator and reviewer, which biases evaluation. Treat synthetic scores only as smoke tests.
 - **Controls.** The agent screens examples, checks split overlap, runs quality and strategy tools and limits sample size based on time. --per-label is a training cap, not a guarantee. A supervisor stops the run at the time limit. If little time remains the agent can skip adapters. Inspect report.json for partial progress. Each run requires a fresh output directory.
 - **Selection.** The candidates are multinomial naive Bayes, frozen Inkling constrained to single-letter answers, and two learned low-rank residuals on the selected output logits. Frozen hidden states are computed once. MLX optimizes the two adapter matrices with cross-entropy. Validation accuracy ranks candidates with log loss as the tiebreaker. Only the winner receives a final test score. Use real examples from your own distribution before deployment.
-- **Delivery.** report.html is an offline run card. model.json points to the selected adapter or contains the CPU classifier. Inkling inference requires the same installed base and this CLI. Saved adapters are specific to this classifier and label order. Keep the output directory private since it includes source text. The local agent does not run RL, retrain transformer blocks or expose the Mac to web requests.
+- **Delivery.** report.html is an offline run card. model.json points to the selected adapter or contains the CPU classifier. Inkling inference requires the same installed base and this CLI. Saved adapters are specific to this classifier and label order. Keep the output directory private since it includes source text. Add --rl for a contextual bandit over labels, or --data-only to export examples without training. Transformer blocks stay frozen.
 
 Run `python test_auto.py` with pyarrow installed for offline regression tests.
 
