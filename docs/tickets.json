@@ -1,0 +1,82 @@
+{
+  "title": "Support ticket routing",
+  "instruction": "Return JSON with one string field, team. Use billing for payment, charge, invoice or refund issues. Use access for sign-in, lockout, password or verification issues. For competing intents, use the immediate blocker.",
+  "risk": "A blocked user waits in the wrong queue.",
+  "review": "Where should account owners go when they cannot sign in to download an invoice?",
+  "baseline": "Compare keyword routing with the learned classifier. Audit tickets about both payment and sign-in.",
+  "rl": "Prefer a small classifier or supervised tuning. Escalate ambiguous cases for review before considering exact rewards.",
+  "examples": [
+    {
+      "input": "We were charged for two subscriptions.",
+      "output": {
+        "team": "billing"
+      }
+    },
+    {
+      "input": "Password reset never sends an email.",
+      "output": {
+        "team": "access"
+      }
+    },
+    {
+      "input": "Can I get a copy of my invoice?",
+      "output": {
+        "team": "billing"
+      }
+    },
+    {
+      "input": "I cannot sign in with my new email.",
+      "output": {
+        "team": "access"
+      }
+    },
+    {
+      "input": "How can I request a refund for my payment?",
+      "output": {
+        "team": "billing"
+      }
+    },
+    {
+      "input": "Account locked after too many attempts.",
+      "output": {
+        "team": "access"
+      }
+    },
+    {
+      "input": "My credit card payment was declined.",
+      "output": {
+        "team": "billing"
+      }
+    },
+    {
+      "input": "The verification code expired.",
+      "output": {
+        "team": "access"
+      }
+    },
+    {
+      "input": "My account is locked again after I changed phones.",
+      "output": {
+        "team": "access"
+      }
+    },
+    {
+      "input": "The April invoice shows the wrong tax rate.",
+      "output": {
+        "team": "billing"
+      }
+    },
+    {
+      "input": "A colleague needs a receipt for the card charge.",
+      "output": {
+        "team": "billing"
+      }
+    },
+    {
+      "input": "Sign in keeps asking for a verification code.",
+      "output": {
+        "team": "access"
+      }
+    }
+  ]
+}

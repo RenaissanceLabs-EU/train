@@ -135,14 +135,14 @@ def main():
         print('Review candidates before --extra. Not included automatically.');return
     evaluate(base,'base')
     if args.action=='baseline':return
-    if len(train)%4: raise ValueError('Use a multiple of four training rows for uniform batches')
+    batch_size=next(n for n in (4,3,2,1) if len(train)%n==0)
     tc=sc.create_lora_training_client(base_model=MODEL,rank=16,seed=42).result()
     def step(batch,loss,lr):
         fb=tc.forward_backward(batch,loss_fn=loss)
         opt=tc.optim_step(tinker.AdamParams(learning_rate=lr,beta1=.9,beta2=.95,eps=1e-8))
         print(loss,fb.result().metrics);opt.result()
-    for i in range(0,len(data),4):
-        step(data[i:i+4],'cross_entropy',get_lr(MODEL)*(1-i/len(data)))
+    for i in range(0,len(data),batch_size):
+        step(data[i:i+batch_size],'cross_entropy',get_lr(MODEL)*(1-i/len(data)))
     def save(name):
         path=tc.save_weights_for_sampler(name).result().path
         (out/(name+'.path')).write_text(path)
